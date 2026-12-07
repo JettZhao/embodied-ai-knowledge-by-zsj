@@ -1405,31 +1405,55 @@
   function showAbbrTooltip(targetEl) {
     if (!abbrTooltip || !targetEl) return;
     const key = targetEl.dataset.abbr;
-    const info = ACRONYMS[key];
-    if (!info) return;
+    const baseInfo = ACRONYMS[key];
+    if (!baseInfo) return;
+    const info =
+      typeof window.getAcronymEnriched === "function"
+        ? window.getAcronymEnriched(key, baseInfo)
+        : baseInfo;
 
     const hasWiki = Boolean(targetEl.dataset.wiki || targetEl.closest("[data-wiki]"));
+    const tone = info.stageTone || "standard";
     abbrTooltip.innerHTML = `
-      <div class="abbr-tt-head">
-        <span class="abbr-tt-key">${key}</span>
-        <span class="abbr-tt-full">${info.full}</span>
+      <div class="abbr-tt-top">
+        <div class="abbr-tt-head">
+          <span class="abbr-tt-key">${key}</span>
+          <span class="abbr-tt-full">${info.full}</span>
+        </div>
+        ${info.stage ? `<span class="abbr-tt-stage ${tone}">${info.stage}</span>` : ""}
       </div>
       <div class="abbr-tt-zh">${info.zh}</div>
-      ${hasWiki ? '<div class="abbr-tt-hint">💡 点击可展开底层实现原理与图解</div>' : ""}
+      ${
+        info.mainstream
+          ? `
+        <div class="abbr-tt-grid">
+          <div class="abbr-tt-row"><span class="abbr-tt-lbl c-blue">主流方案</span><span>${info.mainstream}</span></div>
+          <div class="abbr-tt-row"><span class="abbr-tt-lbl c-red">核心瓶颈</span><span>${info.bottleneck}</span></div>
+          <div class="abbr-tt-row"><span class="abbr-tt-lbl c-green">发展趋势</span><span>${info.trend}</span></div>
+          <div class="abbr-tt-row abbr-tt-pm"><span class="abbr-tt-lbl c-amber">PM 掌握度</span><span>${info.pmDepth}</span></div>
+        </div>`
+          : ""
+      }
+      ${hasWiki ? '<div class="abbr-tt-hint">💡 点击可展开底层实现原理与矢量图解</div>' : ""}
     `;
     abbrTooltip.classList.add("visible");
     abbrTooltip.setAttribute("aria-hidden", "false");
 
     const rect = targetEl.getBoundingClientRect();
     const ttRect = abbrTooltip.getBoundingClientRect();
-    const pad = 10;
+    const pad = 12;
     let left = rect.left + rect.width / 2 - ttRect.width / 2;
     left = Math.max(pad, Math.min(window.innerWidth - ttRect.width - pad, left));
 
+    // Prefer above; if not enough room above, place below; clamp strictly within viewport
     let top = rect.top - ttRect.height - 10;
     if (top < pad) {
       top = rect.bottom + 10;
     }
+    if (top + ttRect.height > window.innerHeight - pad) {
+      top = Math.max(pad, window.innerHeight - ttRect.height - pad);
+    }
+
     abbrTooltip.style.left = `${left.toFixed(1)}px`;
     abbrTooltip.style.top = `${top.toFixed(1)}px`;
     activeAbbrEl = targetEl;
