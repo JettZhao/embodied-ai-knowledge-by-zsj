@@ -50,59 +50,146 @@
     )
     .join("");
 
-  /* ==================== 3. MODULE 01: 5-LAYER STACK ==================== */
-  let activeLayerId = D.stackLayers[2].id; // Default to L3 Brain/OS
+  /* ==================== 3. MODULE 01: 3-VIEW LAYERED ARCHITECTURE ==================== */
+  const ARCH_VIEWS = window.ARCH_VIEWS || [];
+  let activeViewId = ARCH_VIEWS[0] ? ARCH_VIEWS[0].id : "";
+  const activeModuleByView = {};
+  ARCH_VIEWS.forEach((v) => {
+    const firstLayer = v.layers[0];
+    if (firstLayer && firstLayer.modules[0]) {
+      activeModuleByView[v.id] = firstLayer.modules[0].id;
+    }
+  });
 
-  function renderStack() {
-    $("#stackLayers").innerHTML = D.stackLayers
-      .map(
-        (l) => `
-        <button class="layer-btn ${l.id === activeLayerId ? "active" : ""}" data-layer="${l.id}" role="tab" aria-selected="${l.id === activeLayerId}">
-          <span class="layer-code" style="background:${l.color}">${l.code}</span>
-          <div class="layer-meta">
-            <h4>${l.name}</h4>
-            <p>${l.shortDesc}</p>
+  function findModuleInView(view, modId) {
+    for (const layer of view.layers) {
+      const mod = layer.modules.find((m) => m.id === modId);
+      if (mod) return { layer, mod };
+    }
+    return { layer: view.layers[0], mod: view.layers[0].modules[0] };
+  }
+
+  function renderArchitectureModule() {
+    if (!ARCH_VIEWS.length) return;
+    const view = ARCH_VIEWS.find((v) => v.id === activeViewId) || ARCH_VIEWS[0];
+    const currentModId = activeModuleByView[view.id];
+    const { layer: curLayer, mod: curMod } = findModuleInView(view, currentModId);
+
+    // 1. Render 3-View Switcher Tabs
+    $("#archViewTabs").innerHTML = ARCH_VIEWS.map(
+      (v) => `
+      <button class="arch-view-tab ${v.id === view.id ? "active" : ""}" data-view="${v.id}" role="tab" aria-selected="${v.id === view.id}">
+        <span class="arch-view-tab-title">${v.tabTitle}</span>
+        <span class="arch-view-tab-sub">${v.tabSub}</span>
+      </button>`
+    ).join("");
+
+    // 2. Render View Basis Note
+    $("#archViewMeta").innerHTML = `
+      <div><strong>架构依据：</strong>${view.basis}</div>
+      <span class="hint-text">点击左侧任意模块查看右侧深度拆解</span>
+    `;
+
+    // 3. Render Left Layered Architecture Diagram
+    const bandsHtml = view.layers
+      .map((layer, idx) => {
+        const hasActive = layer.modules.some((m) => m.id === curMod.id);
+        const gridClass = layer.modules.length === 2 ? "arch-nodes-grid cols-2" : "arch-nodes-grid";
+        const connector =
+          idx < view.layers.length - 1
+            ? `<div class="arch-connector" aria-hidden="true">↓ ↑</div>`
+            : "";
+        return `
+          <div class="arch-band ${hasActive ? "has-active" : ""}" style="border-left-color:${layer.color}">
+            <div class="arch-band-head">
+              <div class="arch-band-left">
+                <span class="layer-code" style="background:${layer.color}">${layer.code}</span>
+                <span class="arch-band-name">${layer.name}</span>
+              </div>
+              <span class="arch-band-freq">${layer.freq}</span>
+            </div>
+            <div class="${gridClass}">
+              ${layer.modules
+                .map(
+                  (m) => `
+                <button class="arch-node ${m.id === curMod.id ? "active" : ""}" data-mod="${m.id}" type="button" aria-pressed="${m.id === curMod.id}">
+                  <span class="arch-node-name">${m.name}</span>
+                  <span class="arch-node-tag">${m.tag}</span>
+                </button>`
+                )
+                .join("")}
+            </div>
           </div>
-        </button>`
-      )
+          ${connector}`;
+      })
       .join("");
 
-    const cur = D.stackLayers.find((l) => l.id === activeLayerId) || D.stackLayers[0];
-    $("#stackDetail").innerHTML = `
-      <div class="detail-top">
-        <h3>${cur.code} · ${cur.name}</h3>
-        <span class="badge badge-blue">PM 视角拆解</span>
-      </div>
-      <div class="detail-grid">
-        <div class="detail-box">
-          <h5>核心技术与产品组成</h5>
-          <ul>${cur.techStack.map((i) => `<li>${i}</li>`).join("")}</ul>
+    $("#archDiagramPanel").innerHTML = `
+      <div class="arch-diagram-head">
+        <div class="arch-diagram-title-row">
+          <h3>${view.title}</h3>
+          <span class="badge badge-blue">共 ${view.layers.reduce((sum, l) => sum + l.modules.length, 0)} 个可交互知识模块</span>
         </div>
-        <div class="detail-box">
-          <h5>当前工程与落地瓶颈</h5>
-          <ul>${cur.bottlenecks.map((i) => `<li>${i}</li>`).join("")}</ul>
+        <div class="arch-flow-strip">${view.flowHint}</div>
+      </div>
+      <div class="arch-diagram-body">
+        <div class="arch-bands-col">${bandsHtml}</div>
+        <div class="arch-side-bus" title="${view.sideBus.title} · ${view.sideBus.sub}">
+          <div class="arch-side-bus-inner">
+            <span class="arch-side-bus-title">${view.sideBus.title}</span>
+            <span class="arch-side-bus-sub">${view.sideBus.sub}</span>
+          </div>
         </div>
-      </div>
-      <div class="detail-box" style="margin-bottom:16px">
-        <h5>产品经理核心权衡点（Trade-off）</h5>
-        <ul>${cur.pmTradeoffs.map((i) => `<li>${i}</li>`).join("")}</ul>
-      </div>
-      <div class="transfer-callout">
-        <strong>我的过往可复用迁移点：</strong>${cur.transferFit}
-      </div>
-      <div class="todo-callout">
-        ${cur.studyTodo}
       </div>
     `;
 
-    $$(".layer-btn", $("#stackLayers")).forEach((btn) => {
+    // 4. Render Right Module Deep-Dive Inspector (NO transfer fit block per user request)
+    $("#archInspector").innerHTML = `
+      <div class="inspector-crumb">
+        <span class="inspector-path">${view.tabTitle} / ${curLayer.code} ${curLayer.name}</span>
+        <span class="badge badge-indigo">${curMod.tag}</span>
+      </div>
+      <h3 class="inspector-title">${curMod.name}</h3>
+      <p class="inspector-summary">${curMod.summary}</p>
+      <div class="inspector-sections">
+        <div class="ins-block blue">
+          <h5>一、知识定义与核心原理</h5>
+          <ul>${curMod.principles.map((p) => `<li>${p}</li>`).join("")}</ul>
+        </div>
+        <div class="ins-block indigo">
+          <h5>二、主流技术路线与工程方案</h5>
+          <ul>${curMod.techRoutes.map((t) => `<li>${t}</li>`).join("")}</ul>
+        </div>
+        <div class="ins-block red">
+          <h5>三、当前核心工程瓶颈</h5>
+          <ul>${curMod.bottlenecks.map((b) => `<li>${b}</li>`).join("")}</ul>
+        </div>
+        <div class="ins-block amber">
+          <h5>四、产品权衡点（Trade-off）</h5>
+          <ul>${curMod.tradeoffs.map((tr) => `<li>${tr}</li>`).join("")}</ul>
+        </div>
+      </div>
+    `;
+
+    // Bind events
+    $$(".arch-view-tab", $("#archViewTabs")).forEach((btn) => {
       btn.addEventListener("click", () => {
-        activeLayerId = btn.dataset.layer;
-        renderStack();
+        activeViewId = btn.dataset.view;
+        renderArchitectureModule();
+      });
+    });
+
+    $$(".arch-node", $("#archDiagramPanel")).forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeModuleByView[view.id] = btn.dataset.mod;
+        renderArchitectureModule();
+        if (window.innerWidth <= 1080) {
+          $("#archInspector").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
       });
     });
   }
-  renderStack();
+  renderArchitectureModule();
 
   $("#industryInsights").innerHTML = D.industryInsights
     .map(

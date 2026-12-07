@@ -91,19 +91,26 @@
         <div class="section-header">
           <span class="section-eyebrow">MODULE 01 · FULL-STACK ARCHITECTURE</span>
           <h2 class="section-title">具身智能全链路知识体系与行业判断</h2>
-          <p class="section-desc">
-            拒绝百科式概念堆砌，以<strong>产品经理视角</strong>将具身智能拆解为五层协同系统——点击左侧任意层级，查看核心技术栈、工程瓶颈、产品权衡点（Trade-off）及我的过往可复用经验。
-          </p>
         </div>
 
-        <!-- Interactive 5-Layer Stack Inspector -->
-        <div class="stack-workspace">
-          <div class="stack-layers" id="stackLayers" role="tablist" aria-label="具身智能五层架构">
+        <!-- 3-View Architecture Switcher -->
+        <div class="arch-switcher-bar">
+          <div class="arch-view-tabs" id="archViewTabs" role="tablist" aria-label="具身智能三视角架构图">
             <!-- Rendered by app.js -->
           </div>
-          <div class="stack-detail card" id="stackDetail">
+          <div class="arch-view-meta" id="archViewMeta">
             <!-- Rendered by app.js -->
           </div>
+        </div>
+
+        <!-- Left: Layered Architecture Diagram | Right: Module Deep-Dive -->
+        <div class="arch-workspace">
+          <div class="arch-diagram-panel card" id="archDiagramPanel">
+            <!-- Rendered by app.js -->
+          </div>
+          <aside class="arch-inspector card" id="archInspector">
+            <!-- Rendered by app.js -->
+          </aside>
         </div>
 
         <!-- 4 Core Industry Judgments -->
@@ -383,6 +390,7 @@
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="arch-data.js"></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
 </body>
