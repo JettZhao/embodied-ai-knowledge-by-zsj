@@ -387,11 +387,31 @@
     </div>
   </footer>
 
+  <!-- Term Principle Slide-Over Drawer Modal -->
+  <div class="term-modal-backdrop" id="termModal" aria-hidden="true">
+    <div class="term-drawer" role="dialog" aria-modal="true" aria-labelledby="termDrawerTitle">
+      <div class="term-drawer-head">
+        <div>
+          <span class="badge badge-blue" id="termDrawerCat">专业名词原理词典</span>
+          <h3 id="termDrawerTitle">专业名词详解</h3>
+        </div>
+        <button class="term-close-btn" id="termCloseBtn" type="button" aria-label="关闭弹窗">✕</button>
+      </div>
+      <div class="term-drawer-search">
+        <input type="search" id="termSearchInput" placeholder="搜索具身专业名词（如 ZMP、VLA、QDD、EtherCAT、3DGS、RNV…）" />
+      </div>
+      <div class="term-drawer-body" id="termDrawerBody">
+        <!-- Rendered by app.js -->
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="arch-data.js"></script>
   <script src="arch-glossary-visuals.js"></script>
+  <script src="term-wiki.js"></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
 </body>

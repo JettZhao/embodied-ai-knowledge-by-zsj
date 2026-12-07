@@ -50,9 +50,188 @@
     )
     .join("");
 
-  /* ==================== 3. MODULE 01: 3-VIEW LAYERED ARCHITECTURE ==================== */
+  /* ==================== 3. MODULE 01: 3-VIEW LAYERED ARCHITECTURE + TERM WIKI ==================== */
   const ARCH_VIEWS = window.ARCH_VIEWS || [];
   const GLOSSARY = window.TERM_GLOSSARY || {};
+  const TERM_WIKI = window.TERM_WIKI || {};
+
+  // Build alias -> wikiKey lookup + longest-first regex for safe inline term highlighting
+  const aliasToWikiKey = {};
+  const allAliases = [];
+  Object.entries(TERM_WIKI).forEach(([key, entry]) => {
+    (entry.aliases || []).forEach((alias) => {
+      if (!aliasToWikiKey[alias]) {
+        aliasToWikiKey[alias] = key;
+        allAliases.push(alias);
+      }
+    });
+  });
+  allAliases.sort((a, b) => b.length - a.length);
+  const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const termRegex = allAliases.length
+    ? new RegExp(allAliases.map(escapeRegExp).join("|"), "g")
+    : null;
+
+  function linkTerms(text) {
+    if (!text || !termRegex) return text || "";
+    // Preserve any existing HTML tags by only replacing text outside tags
+    return String(text)
+      .split(/(<[^>]+>)/g)
+      .map((part) => {
+        if (part.startsWith("<")) return part;
+        return part.replace(termRegex, (match) => {
+          const key = aliasToWikiKey[match];
+          if (!key) return match;
+          return `<button type="button" class="inline-term" data-wiki="${key}" title="点击查看「${match}」实现原理与图解">${match}</button>`;
+        });
+      })
+      .join("");
+  }
+
+  function findWikiKeyForGlossaryTerm(term) {
+    if (aliasToWikiKey[term]) return aliasToWikiKey[term];
+    for (const alias of allAliases) {
+      if (term.includes(alias)) return aliasToWikiKey[alias];
+    }
+    return null;
+  }
+
+  // Slide-over Term Wiki Modal controller
+  const termModal = $("#termModal");
+  const termDrawerTitle = $("#termDrawerTitle");
+  const termDrawerCat = $("#termDrawerCat");
+  const termDrawerBody = $("#termDrawerBody");
+  const termSearchInput = $("#termSearchInput");
+
+  function openTermDrawerList(filterQuery = "") {
+    if (!termModal) return;
+    const q = filterQuery.trim().toLowerCase();
+    const entries = Object.entries(TERM_WIKI).filter(([_, e]) => {
+      if (!q) return true;
+      const hay = `${e.title} ${e.category} ${(e.aliases || []).join(" ")} ${e.oneLiner}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    termDrawerCat.textContent = `专业名词原理词典 · 收录 ${Object.keys(TERM_WIKI).length} 个核心专题`;
+    termDrawerTitle.textContent = q ? `搜索：“${filterQuery}”（${entries.length} 条）` : "全部具身核心技术名词";
+    termDrawerBody.innerHTML = entries.length
+      ? `<div class="term-index-grid">
+          ${entries
+            .map(
+              ([key, e]) => `
+            <button type="button" class="term-index-card" data-open-wiki="${key}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">
+                <strong>${e.title}</strong>
+                <span class="badge badge-blue">${e.category}</span>
+              </div>
+              <span>${e.oneLiner}</span>
+            </button>`
+            )
+            .join("")}
+        </div>`
+      : `<p class="hint-text">未找到匹配名词，可尝试搜索如 ZMP、VLA、QDD、EtherCAT、3DGS、LoRA、RNV 等关键词。</p>`;
+
+    termModal.classList.add("open");
+    termModal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+
+  function openTermModalByKey(wikiKey, fallbackTerm = null) {
+    if (!termModal) return;
+    const entry = TERM_WIKI[wikiKey];
+    if (entry) {
+      termDrawerCat.textContent = `原理详解 · ${entry.category}`;
+      termDrawerTitle.textContent = entry.title;
+      const visualHtml =
+        typeof window.renderTermVisual === "function"
+          ? window.renderTermVisual(entry.visualKey)
+          : "";
+
+      termDrawerBody.innerHTML = `
+        <div class="term-oneliner">一句话理解：${entry.oneLiner}</div>
+        ${visualHtml}
+        <div class="term-section">
+          <h4>底层实现原理（怎么工作的？）</h4>
+          <ol class="term-steps">${entry.howItWorks.map((s) => `<li>${s.replace(/^\d+\.\s*/, "")}</li>`).join("")}</ol>
+        </div>
+        <div class="term-section">
+          <h4>典型工程与产品示例</h4>
+          <p>${entry.examples}</p>
+        </div>
+        <div class="term-pm-box">
+          <strong>PM 视角点破：</strong>${entry.pmNote}
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <span class="hint-text">相关别名：${(entry.aliases || []).join(" / ")}</span>
+          <button type="button" class="term-back-btn" id="termBrowseAllBtn">← 浏览全部专业名词词典</button>
+        </div>
+      `;
+    } else if (fallbackTerm && GLOSSARY[fallbackTerm]) {
+      const g = GLOSSARY[fallbackTerm];
+      termDrawerCat.textContent = "词条速查";
+      termDrawerTitle.textContent = fallbackTerm;
+      if (typeof g === "object") {
+        termDrawerBody.innerHTML = `
+          <div class="term-oneliner">${g.def}</div>
+          <div class="term-section"><h4>代表产品</h4><p>${g.products}</p></div>
+          <div class="term-section"><h4>适用场景</h4><p>${g.scene}</p></div>
+          <div class="term-section"><h4>为什么产生</h4><p>${g.why}</p></div>
+          <button type="button" class="term-back-btn" id="termBrowseAllBtn">← 浏览全部原理词典</button>
+        `;
+      } else {
+        termDrawerBody.innerHTML = `
+          <div class="term-oneliner">${g}</div>
+          <button type="button" class="term-back-btn" id="termBrowseAllBtn">← 浏览全部原理词典</button>
+        `;
+      }
+    }
+
+    termModal.classList.add("open");
+    termModal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeTermModal() {
+    if (!termModal) return;
+    termModal.classList.remove("open");
+    termModal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  }
+
+  if (termModal) {
+    $("#termCloseBtn").addEventListener("click", closeTermModal);
+    termModal.addEventListener("click", (e) => {
+      if (e.target === termModal) closeTermModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && termModal.classList.contains("open")) closeTermModal();
+    });
+    termSearchInput.addEventListener("input", (e) => {
+      openTermDrawerList(e.target.value);
+    });
+  }
+
+  // Global delegated click listener for inline terms, clickable glossary chips, and drawer buttons
+  document.addEventListener("click", (e) => {
+    const inlineBtn = e.target.closest("[data-wiki]");
+    if (inlineBtn) {
+      e.preventDefault();
+      if (termSearchInput) termSearchInput.value = "";
+      openTermModalByKey(inlineBtn.dataset.wiki, inlineBtn.dataset.term || null);
+      return;
+    }
+    const openWikiCard = e.target.closest("[data-open-wiki]");
+    if (openWikiCard) {
+      if (termSearchInput) termSearchInput.value = "";
+      openTermModalByKey(openWikiCard.dataset.openWiki);
+      return;
+    }
+    if (e.target.closest("#termBrowseAllBtn") || e.target.closest("#openDictBtn")) {
+      if (termSearchInput) termSearchInput.value = "";
+      openTermDrawerList("");
+    }
+  });
+
   let activeViewId = ARCH_VIEWS[0] ? ARCH_VIEWS[0].id : "";
   const activeModuleByView = {};
   ARCH_VIEWS.forEach((v) => {
@@ -185,10 +364,10 @@
       </button>`
     ).join("");
 
-    // 2. Render View Basis Note
+    // 2. Render View Basis Note + Dictionary Trigger
     $("#archViewMeta").innerHTML = `
       <div><strong>架构依据：</strong>${view.basis}</div>
-      <span class="hint-text">点击任意模块高亮上下游依赖链路</span>
+      <button type="button" class="dict-open-btn" id="openDictBtn">📖 专业名词原理词典（${Object.keys(TERM_WIKI).length} 专题）</button>
     `;
 
     // 3. Render Left Layered Architecture Diagram (Pure module names, NO example text on cards!)
@@ -289,22 +468,26 @@
     const glossaryHtml = (curMod.examples || [])
       .map((term) => {
         const entry = GLOSSARY[term];
+        const wikiKey = findWikiKeyForGlossaryTerm(term);
+        const termTag = wikiKey
+          ? `<button type="button" class="glossary-term is-clickable" data-wiki="${wikiKey}" data-term="${term}" title="点击查看实现原理与图解">${term} ↗</button>`
+          : `<span class="glossary-term">${term}</span>`;
         if (entry && typeof entry === "object") {
           return `
             <div class="glossary-item glossary-rich">
               <div class="glossary-rich-head">
-                <span class="glossary-term">${term}</span>
-                <span>${entry.def}</span>
+                ${termTag}
+                <span>${linkTerms(entry.def)}</span>
               </div>
               <div class="glossary-meta">
                 <div><strong>代表产品：</strong>${entry.products}</div>
-                <div><strong>适用场景：</strong>${entry.scene}</div>
-                <div><strong>为何产生：</strong>${entry.why}</div>
+                <div><strong>适用场景：</strong>${linkTerms(entry.scene)}</div>
+                <div><strong>为何产生：</strong>${linkTerms(entry.why)}</div>
               </div>
             </div>`;
         }
         const def = entry || "该模块中的核心工程术语与典型技术代表。";
-        return `<div class="glossary-item"><span class="glossary-term">${term}</span>${def}</div>`;
+        return `<div class="glossary-item">${termTag}${linkTerms(def)}</div>`;
       })
       .join("");
 
@@ -319,7 +502,7 @@
         <span class="badge badge-indigo">${curLayer.freq}</span>
       </div>
       <h3 class="inspector-title">${curMod.name}</h3>
-      <p class="inspector-summary">${curMod.summary}</p>
+      <p class="inspector-summary">${linkTerms(curMod.summary)}</p>
 
       <!-- Module Dependency Relationships -->
       <div class="rel-panel">
@@ -338,26 +521,26 @@
 
       <!-- Core Term Explanations (Moved from left cards!) -->
       <div class="glossary-block">
-        <h5>核心名词与典型示例解析</h5>
+        <h5>核心名词与典型示例解析 <span class="hint-text" style="font-weight:400;margin-left:6px">（点击蓝色下划线名词可看底层实现原理与图解）</span></h5>
         <div class="glossary-list">${glossaryHtml}</div>
       </div>
 
       <div class="inspector-sections">
         <div class="ins-block blue">
           <h5>一、知识定义与核心原理</h5>
-          <ul>${curMod.principles.map((p) => `<li>${p}</li>`).join("")}</ul>
+          <ul>${curMod.principles.map((p) => `<li>${linkTerms(p)}</li>`).join("")}</ul>
         </div>
         <div class="ins-block indigo">
           <h5>二、主流技术路线与工程方案</h5>
-          <ul>${curMod.techRoutes.map((t) => `<li>${t}</li>`).join("")}</ul>
+          <ul>${curMod.techRoutes.map((t) => `<li>${linkTerms(t)}</li>`).join("")}</ul>
         </div>
         <div class="ins-block red">
           <h5>三、当前核心工程瓶颈</h5>
-          <ul>${curMod.bottlenecks.map((b) => `<li>${b}</li>`).join("")}</ul>
+          <ul>${curMod.bottlenecks.map((b) => `<li>${linkTerms(b)}</li>`).join("")}</ul>
         </div>
         <div class="ins-block amber">
           <h5>四、产品权衡点（Trade-off）</h5>
-          <ul>${curMod.tradeoffs.map((tr) => `<li>${tr}</li>`).join("")}</ul>
+          <ul>${curMod.tradeoffs.map((tr) => `<li>${linkTerms(tr)}</li>`).join("")}</ul>
         </div>
       </div>
     `;
