@@ -116,16 +116,17 @@
       let x1, y1, x2, y2, cx1, cy1, cx2, cy2;
 
       if (sameRow) {
-        const goRight = toRect.cx > fromRect.cx;
-        x1 = goRight ? fromRect.x + fromRect.w : fromRect.x;
-        y1 = fromRect.cy;
-        x2 = goRight ? toRect.x : toRect.x + toRect.w;
-        y2 = toRect.cy;
-        const lift = -22 - (idx % 3) * 8;
-        cx1 = (x1 + x2) / 2;
-        cy1 = y1 + lift;
-        cx2 = (x1 + x2) / 2;
-        cy2 = y2 + lift;
+        // Route cleanly above the cards via top edges so curves never cut across intermediate card labels
+        x1 = fromRect.cx;
+        y1 = fromRect.y;
+        x2 = toRect.cx;
+        y2 = toRect.y;
+        const dist = Math.abs(x2 - x1);
+        const lift = Math.min(46, 20 + dist * 0.09 + (idx % 3) * 6);
+        cx1 = x1 + (x2 - x1) * 0.25;
+        cy1 = y1 - lift;
+        cx2 = x1 + (x2 - x1) * 0.75;
+        cy2 = y2 - lift;
       } else {
         const goingDown = toRect.cy > fromRect.cy;
         x1 = fromRect.cx;
@@ -287,7 +288,22 @@
 
     const glossaryHtml = (curMod.examples || [])
       .map((term) => {
-        const def = GLOSSARY[term] || "该模块中的核心工程术语与典型技术代表。";
+        const entry = GLOSSARY[term];
+        if (entry && typeof entry === "object") {
+          return `
+            <div class="glossary-item glossary-rich">
+              <div class="glossary-rich-head">
+                <span class="glossary-term">${term}</span>
+                <span>${entry.def}</span>
+              </div>
+              <div class="glossary-meta">
+                <div><strong>代表产品：</strong>${entry.products}</div>
+                <div><strong>适用场景：</strong>${entry.scene}</div>
+                <div><strong>为何产生：</strong>${entry.why}</div>
+              </div>
+            </div>`;
+        }
+        const def = entry || "该模块中的核心工程术语与典型技术代表。";
         return `<div class="glossary-item"><span class="glossary-term">${term}</span>${def}</div>`;
       })
       .join("");

@@ -102,20 +102,80 @@ window.TERM_GLOSSARY = {
   "柔性电子皮肤": "贴附在指腹或机身表面的柔性压阻/电容薄膜，赋予大面积接触感知与轻触防撞能力。",
   "滑移检测": "在物体刚要从指间滑落的毫秒瞬间捕捉高频微振动信号，立刻加大握力防掉落。",
 
-  "全尺寸双足": "身高约 160–180cm、30+ 自由度的人形构型，瞄准无缝适应人类楼梯与复杂空间。",
-  "轮式双臂": "轮式底盘 + 升降柱 + 双臂构型，平地能效高、负载稳、成本低，率先在工业和仓储落地。",
-  "模块化多形态": "如逐际 TRON 系列，支持点足、双足、轮足、双臂像拼乐高一样按场景快速切换构型。",
-  "轻量化拓扑": "通过力学仿真削减非受力部位材料、改用镁铝/碳纤维，减重省电并降低惯量。",
+  "全尺寸双足人形": {
+    def: "身高约 160–180cm、30+ 主动自由度的拟人双足构型。",
+    products: "逐际动力 Oli、宇树 H1 / G1、智元远征、Tesla Optimus",
+    scene: "带楼梯、门槛、狭窄过道及多层货架等完全按人类尺度建造的复杂物理空间，以及科研与通用劳动探索。",
+    why: "现实世界 99% 的建筑与工具都是按人体尺寸设计的；双足人形旨在“不改造人类物理环境”的前提下，追求终局的通用劳动力复用。"
+  },
+  "轮式双臂 / 升降躯干": {
+    def: "轮式全向底盘 + 垂直升降柱 + 双臂操作构型，砍掉双足下肢自由度。",
+    products: "至简动力 i7 Pro / iX、银河通用 Galbot G1、智元精灵 G1",
+    scene: "3C/CNC 制造车间上下料、物流仓储分拣、24h 无人药房与即时零售前置仓等平地高负荷连续作业场景。",
+    why: "双足下肢最贵、最耗电且存在摔倒砸伤风险；在平地场景改用轮式+升降柱，立刻换来高负载、长续航、零摔倒与当下可算清的商业 ROI。"
+  },
+  "模块化多形态": {
+    def: "通过标准机电快换接口，让同一核心机身在点足、双足、轮足、双臂等形态间自由切换。",
+    products: "逐际动力 TRON 1 / TRON 2、瑞士 ANYmal 轮足形态",
+    scene: "高校具身/RL 科研、复杂户外/园区巡检，以及兼具“长距离平地高速滑行”与“跨台阶越障”需求的复合场景。",
+    why: "单一固定构型无法同时满足“平地高效省电”与“非结构化地形越障”；模块化设计让研发与集成商一机多用、大幅压低硬件试错成本。"
+  },
+  "小尺寸低重心消费级": {
+    def: "身高约 50–80cm、低重心轻量化的迷你人形或小型室内外移动交互本体。",
+    products: "乐享科技（元点智能）M1“小迷你” / W-Bot、轻量教育陪伴小人形",
+    scene: "家庭客厅看护、康养机构夜间安全巡护、幼儿园情绪与行为监测、泛 C 端情感陪伴与互动娱乐。",
+    why: "全尺寸大人形摔倒可能砸伤老人小孩且动辄数十万元；缩小尺寸降低动能与 BOM，才能率先满足“本质安全 + 消费级可支付价格 + 批量交付”。"
+  },
 
-  "无框力矩电机": "去掉传统外壳直接嵌入关节结构的高扭矩密度电机，是人形机器人关节核心动力源。",
-  "行星/谐波减速器": "把电机高转速降下来、放大输出扭矩；行星抗冲击强多用于下肢，谐波精度高体积小多用于上肢。",
-  "行星滚柱丝杠": "将旋转运动转为高推力直线运动，承载力极强且带自锁特性，常用于线性推杆关节。",
-  "QDD 准直驱": "Quasi-Direct Drive（高扭矩电机 + 低减速比行星），抗摔击且支持极佳的柔顺反驱力控。",
+  "无框力矩电机": {
+    def: "去掉传统外壳与轴承、直接嵌入关节壳体的高扭矩密度电机，是人形关节动力源。",
+    products: "科尔摩根（Kollmorgen）、步科、昊志机电无框电机",
+    scene: "人形机器人髋/膝/肩/肘等对体积与重量极度敏感的一体化旋转关节。",
+    why: "传统有壳工业伺服电机太重太大，塞不进类人肢体空间；无框电机与减速器深度共壳集成，大幅减重并提升扭矩密度。"
+  },
+  "行星/谐波减速器": {
+    def: "降低电机转速、放大输出扭矩的核心传动件；行星抗冲击强，谐波精度高体积小。",
+    products: "绿的谐波、哈默纳科（谐波）、宇树/逐际自研行星准直驱模组",
+    scene: "下肢腿部大冲击关节多用行星减速器；上肢手臂需要高精度定位多用谐波减速器。",
+    why: "电机本身高转速低扭矩，必须靠减速器放大几十倍力气才能撑起几十公斤机身并稳定搬运重物。"
+  },
+  "行星滚柱丝杠": {
+    def: "将电机旋转运动转化为超高推力直线运动的精密传动件，承载力极强且带自锁特性。",
+    products: "Tesla Optimus 下肢/手部线性执行器、南京工艺/恒立液压丝杠方案",
+    scene: "大负载直线推杆关节（膝盖、脚踝、腰部）及高握力灵巧手驱动。",
+    why: "站立支撑和深蹲需要极大轴向推力，丝杠比旋转关节更易承受重压且断电不易下坠，但加工成本和抗侧向冲击难度更高。"
+  },
+  "QDD 准直驱": {
+    def: "Quasi-Direct Drive（高扭矩密度电机 + 低减速比行星），具备极佳反驱柔顺性。",
+    products: "MIT Cheetah 体系、宇树 Go2/H1、逐际动力 CL-1/TRON 系列下肢关节",
+    scene: "双足奔跑、跳跃、楼梯冲击吸收及需要高频力控交互的动态运控场景。",
+    why: "高减速比谐波减速器容易被落地冲击打崩齿且难以反驱；低减速比 QDD 像肌肉一样柔顺耐摔，直接用电流即可高精度控力。"
+  },
 
-  "五指灵巧手": "仿照人手设计的 6–20+ 主动自由度末端，具备操作剪刀、开关等人类工具的通用潜力。",
-  "二指工业夹爪": "结构最简单皮实的平行两指夹爪，便宜耐用，能搞定 80% 以上的工业与零售盒状抓取。",
-  "真空吸盘": "利用负压快速吸取纸箱、药盒、软包装袋，在物流与前置仓分拣中速度与稳定性极高。",
-  "快换末端": "手腕装有标准化快换接口，机器人可按不同工序自主切换夹爪、吸盘或拧紧枪。",
+  "五指灵巧手": {
+    def: "仿照人手设计的 6–20+ 主动自由度末端，具备操作剪刀、拧瓶盖、按开关等人类工具的通用潜力。",
+    products: "宇树 Dex5、因时灵巧手、Shadow Hand、Tesla Optimus 腱绳手",
+    scene: "精密装配、实验室操作、家务整理、复杂工具使用等需要多指协同与手内调整的场景。",
+    why: "人类工具大多针对五指抓握设计，二指夹爪无法同时完成“握住机身+食指扣动扳机”类复合动作，灵巧手是通用操作上限的必经之路。"
+  },
+  "二指工业夹爪": {
+    def: "结构最简单皮实的平行两指/三指夹爪，夹持力稳、价格低、寿命极长。",
+    products: "大寰 / 钧舵电动夹爪、Robotiq 2F-85、至简 / 银河通用标准工业夹爪",
+    scene: "CNC 上下料、料箱搬运、3C 刚性零件抓取、零售盒装/瓶装商品拣选。",
+    why: "五指灵巧手贵且易过热损坏；工业与零售 80%+ 高频任务本质只是“夹起-放下”，二指夹爪以 1/10 成本换取最高可靠度与 ROI。"
+  },
+  "真空吸盘": {
+    def: "利用负压气泵快速吸附平整或轻柔表面的末端执行器。",
+    products: "施迈茨（Schmalz）真空吸具、物流/药房高速分拣复合吸盘末端",
+    scene: "24h 无人药房药盒抓取、电商软包装袋、紧密贴靠货架无插缝空间的盒装商品拣选。",
+    why: "紧密排布的货架商品之间没有空隙插进机械手指；吸盘只需接触单面即可极速吸取，节拍比夹爪更快且不挤压变形。"
+  },
+  "快换末端": {
+    def: "手腕端装有标准化气电一体快换法兰，机器人可按工序自主更换不同末端工具。",
+    products: "雄克（SCHUNK）快换盘、工业柔性产线多末端工具架方案",
+    scene: "同一工位需要兼顾“吸软袋 + 夹硬盒 + 拧螺丝/扫码”的多工序复合场景。",
+    why: "短期内没有“又便宜又皮实又万能”的灵巧手，通过低成本专用末端自动快换，用工程智慧实现一机多能。"
+  },
 
   "RGB-D 相机": "能同时输出彩色画面与像素级深度距离的立体/结构光/ToF 相机，是机器人主力视觉眼。",
   "激光雷达": "通过发射激光束测距生成高精度 3D 点云，不受光照变化影响，擅长大空间定位与避障。",
@@ -267,8 +327,18 @@ window.TERM_GLOSSARY = {
   "替代人力折算": "按客户真实排班（如两班倒/三班倒）直观换算本机当月等效替代了多少名全职员工。",
   "回本进度追踪": "动态展示累计净收益已覆盖总投入的百分比及预计完全回本日期，辅助老板决定扩单复购。",
 
-  "硬件买断 + 年维保": "传统设备采购模式：客户一次性付整机款（Capex），每年按比例支付软件与维保服务费。",
-  "RaaS 按月订阅": "Robot as a Service，按月付租金或服务费，直接从客户月度人力工资预算（Opex）里出钱。",
+  "硬件买断 + 年维保": {
+    def: "客户一次性支付整机采购款（Capex），每年按比例支付软件订阅与维保费。",
+    products: "大型制造集团 CNC 产线采购、高校/国企科研整机交付模式",
+    scene: "资金充裕、习惯按固定资产折旧核算的头部制造大厂、政企与科研院所。",
+    why: "符合传统工业设备采购财务流程，厂商当期现金流回款最快，适合高客单价标杆订单。"
+  },
+  "RaaS 按月订阅": {
+    def: "Robot as a Service，客户不买硬件而是按月支付“机器人雇佣费”，直接对标人工月薪。",
+    products: "连锁零售前置仓/药房按月租赁、柔性产线淡旺季弹性租用模式",
+    scene: "对前期几十万一次性投入敏感、希望直接从月度人力预算（Opex）列支的中小 B 端客户。",
+    why: "大幅降低首单试错心理门槛，让客户像“雇一个不请假的夜班员工”一样轻松签约，但考验厂商资金与低运维能力。"
+  },
   "按件/按工时计费": "按实际拣选单量或上下料件数结算，客户零风险最易签单，但极度考验机器人稼动率。",
   "金融租赁": "引入第三方融资租赁公司先向厂商付全款，客户按月分期还款，兼顾厂商现金流与客户门槛。",
 
@@ -541,41 +611,274 @@ window.renderModuleVisual = function (mod, layer, view) {
         <rect x="448" y="96" width="52" height="22" rx="5" fill="#fff" stroke="#059669"/><text x="474" y="110" text-anchor="middle" font-size="9" fill="#065F46">把手部件</text>
       </svg>`;
   }
-  // 6. Hardware: Structure / Joint / Hand / Compute / Bus / Power
-  else if (["rt_structure", "rt_joint_act", "rt_dex_hand", "rt_sensors", "rt_compute", "rt_comm_bus", "rt_power", "bd_me_bom", "bd_sdk_fw", "bd_mfg_qa", "bd_safety_cert"].includes(id)) {
-    caption = "机电硬件与异构域控示意图（AI 算力域 ↔ 实时控制/安全 MCU ↔ EtherCAT 1kHz ↔ 一体化关节模组）";
+  // 6A. 本体构型与机身结构：四大构型直观轮廓对比图
+  else if (id === "rt_structure") {
+    caption = "四大主流具身本体构型直观对比（全尺寸双足 vs 轮式双臂升降 vs 模块化多形态 vs 小尺寸消费级）";
     svg = `
-      <svg viewBox="0 0 520 150" width="100%" style="display:block;height:auto">
+      <svg viewBox="0 0 520 172" width="100%" style="display:block;height:auto">
+        <!-- Card 1: Full-size Bipedal -->
+        <rect x="6" y="8" width="120" height="156" rx="9" fill="#EFF6FF" stroke="#93C5FD"/>
+        <text x="66" y="26" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1E3A8A">全尺寸双足人形</text>
+        <circle cx="66" cy="46" r="8" fill="#2563EB"/>
+        <rect x="55" y="56" width="22" height="32" rx="4" fill="#3B82F6"/>
+        <line x1="55" y1="60" x2="40" y2="86" stroke="#1D4ED8" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="77" y1="60" x2="92" y2="86" stroke="#1D4ED8" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="60" y1="88" x2="54" y2="122" stroke="#1E40AF" stroke-width="4" stroke-linecap="round"/>
+        <line x1="72" y1="88" x2="78" y2="122" stroke="#1E40AF" stroke-width="4" stroke-linecap="round"/>
+        <text x="66" y="138" text-anchor="middle" font-size="8.8" font-weight="600" fill="#1E40AF">Oli / H1 / 远征</text>
+        <text x="66" y="152" text-anchor="middle" font-size="8.2" fill="#475569">全人类空间 · 通用终局</text>
+
+        <!-- Card 2: Wheeled Dual-Arm -->
+        <rect x="135" y="8" width="120" height="156" rx="9" fill="#ECFDF5" stroke="#6EE7B7"/>
+        <text x="195" y="26" text-anchor="middle" font-size="10.5" font-weight="700" fill="#065F46">轮式双臂 / 升降</text>
+        <circle cx="195" cy="46" r="7" fill="#059669"/>
+        <rect x="184" y="55" width="22" height="22" rx="4" fill="#10B981"/>
+        <line x1="184" y1="60" x2="164" y2="82" stroke="#047857" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="206" y1="60" x2="226" y2="82" stroke="#047857" stroke-width="3.5" stroke-linecap="round"/>
+        <rect x="191" y="77" width="8" height="28" rx="2" fill="#065F46"/>
+        <rect x="172" y="105" width="46" height="12" rx="5" fill="#0F172A"/>
+        <circle cx="182" cy="120" r="5" fill="#334155"/><circle cx="208" cy="120" r="5" fill="#334155"/>
+        <text x="195" y="138" text-anchor="middle" font-size="8.8" font-weight="600" fill="#065F46">i7 Pro / Galbot</text>
+        <text x="195" y="152" text-anchor="middle" font-size="8.2" fill="#475569">平地高载 · 当下 ROI 优</text>
+
+        <!-- Card 3: Modular Multi-Form -->
+        <rect x="264" y="8" width="120" height="156" rx="9" fill="#EEF2FF" stroke="#A5B4FC"/>
+        <text x="324" y="26" text-anchor="middle" font-size="10.5" font-weight="700" fill="#312E81">模块化多形态</text>
+        <rect x="308" y="46" width="32" height="24" rx="6" fill="#4F46E5"/>
+        <line x1="316" y1="70" x2="306" y2="96" stroke="#4338CA" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="332" y1="70" x2="342" y2="96" stroke="#4338CA" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="306" y1="96" x2="310" y2="116" stroke="#4338CA" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="342" y1="96" x2="338" y2="116" stroke="#4338CA" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="310" cy="119" r="6" fill="#0F172A" stroke="#818CF8" stroke-width="2"/>
+        <circle cx="338" cy="119" r="6" fill="#0F172A" stroke="#818CF8" stroke-width="2"/>
+        <text x="324" y="138" text-anchor="middle" font-size="8.8" font-weight="600" fill="#3730A3">逐际 TRON 1 / 2</text>
+        <text x="324" y="152" text-anchor="middle" font-size="8.2" fill="#475569">双足/轮足/双臂快换</text>
+
+        <!-- Card 4: Compact Consumer -->
+        <rect x="393" y="8" width="121" height="156" rx="9" fill="#FFFBEB" stroke="#FCD34D"/>
+        <text x="453" y="26" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400E">小尺寸低重心</text>
+        <circle cx="453" cy="68" r="10" fill="#D97706"/>
+        <rect x="441" y="80" width="24" height="22" rx="6" fill="#F59E0B"/>
+        <line x1="441" y1="84" x2="430" y2="98" stroke="#B45309" stroke-width="3" stroke-linecap="round"/>
+        <line x1="465" y1="84" x2="476" y2="98" stroke="#B45309" stroke-width="3" stroke-linecap="round"/>
+        <line x1="447" y1="102" x2="445" y2="120" stroke="#B45309" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="459" y1="102" x2="461" y2="120" stroke="#B45309" stroke-width="3.5" stroke-linecap="round"/>
+        <text x="453" y="138" text-anchor="middle" font-size="8.8" font-weight="600" fill="#92400E">乐享 M1 小迷你</text>
+        <text x="453" y="152" text-anchor="middle" font-size="8.2" fill="#475569">高安全 · 家庭/康养</text>
+      </svg>`;
+  }
+  // 6B. 关节执行器模组：一体化关节解剖示意图
+  else if (id === "rt_joint_act") {
+    caption = "一体化机器人关节模组内部解剖（驱控 FOC → 无框力矩电机 → 减速器/丝杠 → 双编码器输出）";
+    svg = `
+      <svg viewBox="0 0 520 148" width="100%" style="display:block;height:auto">
+        <defs><marker id="arJ" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563EB"/></marker></defs>
+        <rect x="10" y="18" width="500" height="114" rx="12" fill="#F8FAFC" stroke="#94A3B8" stroke-dasharray="5 3"/>
+        <text x="260" y="38" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">一体化执行器壳体（占整机 BOM 50%+）</text>
+
+        <rect x="24" y="50" width="98" height="66" rx="8" fill="#0F172A"/>
+        <text x="73" y="76" text-anchor="middle" font-size="10.5" font-weight="700" fill="#34D399">FOC 驱控板</text>
+        <text x="73" y="96" text-anchor="middle" font-size="9" fill="#94A3B8">电流环/力矩控</text>
+
+        <line x1="124" y1="83" x2="144" y2="83" stroke="#2563EB" stroke-width="2" marker-end="url(#arJ)"/>
+
+        <rect x="148" y="50" width="106" height="66" rx="8" fill="#EFF6FF" stroke="#3B82F6"/>
+        <text x="201" y="76" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1E3A8A">无框力矩电机</text>
+        <text x="201" y="96" text-anchor="middle" font-size="9" fill="#2563EB">高转速动力源</text>
+
+        <line x1="256" y1="83" x2="276" y2="83" stroke="#2563EB" stroke-width="2" marker-end="url(#arJ)"/>
+
+        <rect x="280" y="50" width="114" height="66" rx="8" fill="#EEF2FF" stroke="#6366F1"/>
+        <text x="337" y="72" text-anchor="middle" font-size="10.5" font-weight="700" fill="#312E81">减速器 / 丝杠</text>
+        <text x="337" y="89" text-anchor="middle" font-size="8.8" fill="#4F46E5">下肢行星/滚柱丝杠</text>
+        <text x="337" y="104" text-anchor="middle" font-size="8.8" fill="#4F46E5">上肢谐波高精度</text>
+
+        <line x1="396" y1="83" x2="416" y2="83" stroke="#2563EB" stroke-width="2" marker-end="url(#arJ)"/>
+
+        <rect x="420" y="50" width="78" height="66" rx="8" fill="#ECFDF5" stroke="#10B981"/>
+        <text x="459" y="76" text-anchor="middle" font-size="10" font-weight="700" fill="#065F46">双编码器</text>
+        <text x="459" y="96" text-anchor="middle" font-size="9" fill="#059669">位置+力矩</text>
+      </svg>`;
+  }
+  // 6C. 灵巧手与末端执行器：四大末端形态对比图
+  else if (id === "rt_dex_hand") {
+    caption = "四大末端执行器形态与商业权衡对比（成本/耐用度 vs 通用泛化上限）";
+    svg = `
+      <svg viewBox="0 0 520 154" width="100%" style="display:block;height:auto">
+        <rect x="8" y="12" width="118" height="130" rx="9" fill="#ECFDF5" stroke="#6EE7B7"/>
+        <text x="67" y="32" text-anchor="middle" font-size="10.5" font-weight="700" fill="#065F46">二指工业夹爪</text>
+        <rect x="52" y="42" width="30" height="16" rx="3" fill="#059669"/>
+        <rect x="46" y="58" width="7" height="28" rx="2" fill="#047857"/>
+        <rect x="81" y="58" width="7" height="28" rx="2" fill="#047857"/>
+        <rect x="57" y="68" width="20" height="16" rx="2" fill="#A7F3D0" stroke="#059669"/>
+        <text x="67" y="108" text-anchor="middle" font-size="9" font-weight="700" fill="#065F46">便宜皮实 · 80%场景</text>
+        <text x="67" y="126" text-anchor="middle" font-size="8.5" fill="#475569">CNC / 盒装 / 料箱</text>
+
+        <rect x="136" y="12" width="118" height="130" rx="9" fill="#EFF6FF" stroke="#93C5FD"/>
+        <text x="195" y="32" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1E3A8A">真空吸盘末端</text>
+        <rect x="187" y="42" width="16" height="22" rx="3" fill="#2563EB"/>
+        <polygon points="175,76 215,76 205,64 185,64" fill="#3B82F6"/>
+        <rect x="172" y="78" width="46" height="12" rx="2" fill="#DBEAFE" stroke="#2563EB"/>
+        <text x="195" y="108" text-anchor="middle" font-size="9" font-weight="700" fill="#1E40AF">极速单面吸附</text>
+        <text x="195" y="126" text-anchor="middle" font-size="8.5" fill="#475569">密集药盒 / 软包装袋</text>
+
+        <rect x="264" y="12" width="118" height="130" rx="9" fill="#F5F3FF" stroke="#C4B5FD"/>
+        <text x="323" y="32" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4C1D95">五指灵巧手</text>
+        <rect x="307" y="64" width="32" height="24" rx="6" fill="#7C3AED"/>
+        <line x1="311" y1="64" x2="309" y2="45" stroke="#5B21B6" stroke-width="4" stroke-linecap="round"/>
+        <line x1="319" y1="64" x2="319" y2="41" stroke="#5B21B6" stroke-width="4" stroke-linecap="round"/>
+        <line x1="327" y1="64" x2="328" y2="43" stroke="#5B21B6" stroke-width="4" stroke-linecap="round"/>
+        <line x1="335" y1="64" x2="338" y2="49" stroke="#5B21B6" stroke-width="4" stroke-linecap="round"/>
+        <line x1="307" y1="76" x2="296" y2="66" stroke="#5B21B6" stroke-width="4" stroke-linecap="round"/>
+        <text x="323" y="108" text-anchor="middle" font-size="9" font-weight="700" fill="#5B21B6">6-20+ DoF 通用上限</text>
+        <text x="323" y="126" text-anchor="middle" font-size="8.5" fill="#475569">用人类工具 · 贵且易损</text>
+
+        <rect x="392" y="12" width="120" height="130" rx="9" fill="#FFFBEB" stroke="#FCD34D"/>
+        <text x="452" y="32" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400E">气电快换末端</text>
+        <rect x="432" y="44" width="40" height="14" rx="4" fill="#0F172A"/>
+        <line x1="452" y1="58" x2="452" y2="70" stroke="#D97706" stroke-width="2" stroke-dasharray="2 2"/>
+        <rect x="414" y="72" width="24" height="16" rx="4" fill="#FDE68A" stroke="#D97706"/><text x="426" y="83" text-anchor="middle" font-size="8" fill="#92400E">夹爪</text>
+        <rect x="441" y="72" width="24" height="16" rx="4" fill="#FDE68A" stroke="#D97706"/><text x="453" y="83" text-anchor="middle" font-size="8" fill="#92400E">吸盘</text>
+        <rect x="468" y="72" width="28" height="16" rx="4" fill="#FDE68A" stroke="#D97706"/><text x="482" y="83" text-anchor="middle" font-size="8" fill="#92400E">拧紧</text>
+        <text x="452" y="108" text-anchor="middle" font-size="9" font-weight="700" fill="#92400E">10秒自主切换工具</text>
+        <text x="452" y="126" text-anchor="middle" font-size="8.5" fill="#475569">当下商业性价比之王</text>
+      </svg>`;
+  }
+  // 6D. 多模态传感器套件：机器人全身传感器分布图
+  else if (id === "rt_sensors") {
+    caption = "具身机器人全身多模态传感器空间布局图（头、躯干、腕、指、足端协同感知）";
+    svg = `
+      <svg viewBox="0 0 520 156" width="100%" style="display:block;height:auto">
+        <!-- Center Robot Silhouette -->
+        <circle cx="260" cy="34" r="14" fill="#0F172A"/>
+        <rect x="242" y="52" width="36" height="44" rx="8" fill="#1E293B"/>
+        <line x1="242" y1="60" x2="212" y2="92" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
+        <line x1="278" y1="60" x2="308" y2="92" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
+        <line x1="251" y1="96" x2="245" y2="140" stroke="#334155" stroke-width="7" stroke-linecap="round"/>
+        <line x1="269" y1="96" x2="275" y2="140" stroke="#334155" stroke-width="7" stroke-linecap="round"/>
+        <!-- Sensor dots -->
+        <circle cx="260" cy="30" r="4" fill="#38BDF8"/>
+        <circle cx="260" cy="70" r="4" fill="#34D399"/>
+        <circle cx="212" cy="92" r="4" fill="#F59E0B"/>
+        <circle cx="308" cy="92" r="4" fill="#A78BFA"/>
+        <circle cx="245" cy="140" r="4" fill="#FB7185"/>
+
+        <!-- Left Callouts -->
+        <rect x="12" y="12" width="164" height="36" rx="7" fill="#E0F2FE" stroke="#38BDF8"/>
+        <text x="94" y="28" text-anchor="middle" font-size="10" font-weight="700" fill="#0369A1">头部：RGB-D + LiDAR + 麦阵</text>
+        <text x="94" y="42" text-anchor="middle" font-size="8.5" fill="#0284C7">全局建图、导航避障、远场听音</text>
+        <line x1="176" y1="30" x2="255" y2="30" stroke="#38BDF8" stroke-dasharray="3 2"/>
+
+        <rect x="12" y="66" width="164" height="36" rx="7" fill="#FFFBEB" stroke="#F59E0B"/>
+        <text x="94" y="82" text-anchor="middle" font-size="10" font-weight="700" fill="#92400E">腕部：近景相机 + 六维力</text>
+        <text x="94" y="96" text-anchor="middle" font-size="8.5" fill="#B45309">消除抓取最后 10cm 遮挡与测力</text>
+        <line x1="176" y1="84" x2="208" y2="92" stroke="#F59E0B" stroke-dasharray="3 2"/>
+
+        <rect x="12" y="114" width="164" height="32" rx="7" fill="#FFF1F2" stroke="#FB7185"/>
+        <text x="94" y="134" text-anchor="middle" font-size="9.5" font-weight="700" fill="#9F1239">足端/关节：编码器 + 接触感知</text>
+        <line x1="176" y1="130" x2="241" y2="140" stroke="#FB7185" stroke-dasharray="3 2"/>
+
+        <!-- Right Callouts -->
+        <rect x="344" y="42" width="164" height="36" rx="7" fill="#ECFDF5" stroke="#34D399"/>
+        <text x="426" y="58" text-anchor="middle" font-size="10" font-weight="700" fill="#065F46">躯干中心：高频 IMU 惯导</text>
+        <text x="426" y="72" text-anchor="middle" font-size="8.5" fill="#059669">1kHz 姿态倾角与抗推加速度</text>
+        <line x1="344" y1="62" x2="265" y2="70" stroke="#34D399" stroke-dasharray="3 2"/>
+
+        <rect x="344" y="94" width="164" height="36" rx="7" fill="#F5F3FF" stroke="#A78BFA"/>
+        <text x="426" y="110" text-anchor="middle" font-size="10" font-weight="700" fill="#4C1D95">指尖：视触觉 / 电子皮肤</text>
+        <text x="426" y="124" text-anchor="middle" font-size="8.5" fill="#6D28D9">微纹理感知与毫秒级滑移检测</text>
+        <line x1="344" y1="110" x2="312" y2="94" stroke="#A78BFA" stroke-dasharray="3 2"/>
+      </svg>`;
+  }
+  // 6E. 端侧异构算力 / 实时总线与安全 MCU
+  else if (["rt_compute", "rt_comm_bus", "bd_sdk_fw", "bd_safety_cert"].includes(id)) {
+    caption = "端侧双域隔离架构（AI 算力域 ↔ 实时控制/硬件安全 MCU ↔ EtherCAT 1kHz 总线）";
+    svg = `
+      <svg viewBox="0 0 520 148" width="100%" style="display:block;height:auto">
         <defs><marker id="arS" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#334155"/></marker></defs>
-        <rect x="10" y="16" width="142" height="52" rx="8" fill="#EFF6FF" stroke="#3B82F6"/>
-        <text x="81" y="37" text-anchor="middle" font-size="11" font-weight="700" fill="#1E3A8A">AI 异构算力域</text>
-        <text x="81" y="54" text-anchor="middle" font-size="9.5" fill="#3B82F6">Orin / GPU · 跑感知与 VLA</text>
+        <rect x="10" y="14" width="152" height="54" rx="8" fill="#EFF6FF" stroke="#3B82F6"/>
+        <text x="86" y="36" text-anchor="middle" font-size="11" font-weight="700" fill="#1E3A8A">AI 异构算力域</text>
+        <text x="86" y="54" text-anchor="middle" font-size="9.2" fill="#3B82F6">Jetson Orin · 感知/VLA</text>
 
-        <rect x="10" y="80" width="142" height="52" rx="8" fill="#FEF2F2" stroke="#EF4444"/>
-        <text x="81" y="101" text-anchor="middle" font-size="11" font-weight="700" fill="#991B1B">实时控制 + 安全 MCU</text>
-        <text x="81" y="118" text-anchor="middle" font-size="9.5" fill="#DC2626">RT-Linux · 硬件急停 STO</text>
+        <rect x="10" y="80" width="152" height="54" rx="8" fill="#FEF2F2" stroke="#EF4444"/>
+        <text x="86" y="102" text-anchor="middle" font-size="11" font-weight="700" fill="#991B1B">实时控制 + 安全 MCU</text>
+        <text x="86" y="120" text-anchor="middle" font-size="9.2" fill="#DC2626">RT-Linux · 硬件急停 STO</text>
 
-        <line x1="154" y1="42" x2="188" y2="66" stroke="#334155" stroke-width="1.8" marker-end="url(#arS)"/>
-        <line x1="154" y1="106" x2="188" y2="82" stroke="#DC2626" stroke-width="1.8" marker-end="url(#arS)"/>
+        <line x1="164" y1="41" x2="198" y2="66" stroke="#334155" stroke-width="1.8" marker-end="url(#arS)"/>
+        <line x1="164" y1="107" x2="198" y2="82" stroke="#DC2626" stroke-width="2" marker-end="url(#arS)"/>
 
-        <rect x="192" y="34" width="112" height="80" rx="9" fill="#0F172A"/>
-        <text x="248" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="#F8FAFC">EtherCAT</text>
-        <text x="248" y="82" text-anchor="middle" font-size="10" fill="#34D399">1kHz 实时总线</text>
-        <text x="248" y="99" text-anchor="middle" font-size="9" fill="#94A3B8">抖动 &lt; 50μs</text>
+        <rect x="202" y="30" width="136" height="88" rx="9" fill="#0F172A"/>
+        <text x="270" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#F8FAFC">EtherCAT / CAN-FD</text>
+        <text x="270" y="80" text-anchor="middle" font-size="10" fill="#34D399">1kHz 确定性实时总线</text>
+        <text x="270" y="98" text-anchor="middle" font-size="9" fill="#94A3B8">抖动 &lt; 50μs · 防死机硬拦截</text>
 
-        <line x1="306" y1="74" x2="338" y2="74" stroke="#334155" stroke-width="2" marker-end="url(#arS)"/>
+        <line x1="340" y1="74" x2="372" y2="74" stroke="#334155" stroke-width="2" marker-end="url(#arS)"/>
 
-        <!-- Integrated Joint Cross-section -->
-        <rect x="342" y="16" width="168" height="116" rx="10" fill="#F8FAFC" stroke="#64748B"/>
-        <text x="426" y="36" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">一体化关节与末端执行</text>
-        <rect x="354" y="46" width="68" height="32" rx="6" fill="#E2E8F0" stroke="#475569"/>
-        <text x="388" y="66" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0F172A">无框力矩电机</text>
-        <rect x="430" y="46" width="68" height="32" rx="6" fill="#DBEAFE" stroke="#2563EB"/>
-        <text x="464" y="66" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1E40AF">行星/谐波减速</text>
-        <rect x="354" y="86" width="68" height="32" rx="6" fill="#ECFDF5" stroke="#059669"/>
-        <text x="388" y="106" text-anchor="middle" font-size="9.5" font-weight="600" fill="#065F46">FOC + 双编码</text>
-        <rect x="430" y="86" width="68" height="32" rx="6" fill="#FEF3C7" stroke="#D97706"/>
-        <text x="464" y="106" text-anchor="middle" font-size="9.5" font-weight="600" fill="#92400E">夹爪 / 灵巧手</text>
+        <rect x="376" y="24" width="134" height="100" rx="9" fill="#ECFDF5" stroke="#10B981"/>
+        <text x="443" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#065F46">全身 30+ 电机节点</text>
+        <text x="443" y="70" text-anchor="middle" font-size="9.5" fill="#047857">• 毫秒级同步下发力矩</text>
+        <text x="443" y="88" text-anchor="middle" font-size="9.5" fill="#047857">• 回读编码器与温度</text>
+        <text x="443" y="106" text-anchor="middle" font-size="9.5" fill="#DC2626">• 异常 &lt;5ms 切断动力</text>
+      </svg>`;
+  }
+  // 6F. 电池与热管理 / 自动换电补能
+  else if (["rt_power", "bz_power_sta"].includes(id)) {
+    caption = "动力电池 BMS、主动风道散热与 24h 自动回充 / 3 分钟热插拔换电闭环";
+    svg = `
+      <svg viewBox="0 0 520 148" width="100%" style="display:block;height:auto">
+        <defs><marker id="arPw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#059669"/></marker></defs>
+        <rect x="10" y="20" width="144" height="108" rx="10" fill="#ECFDF5" stroke="#10B981"/>
+        <text x="82" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="#065F46">高倍率锂电 + BMS</text>
+        <rect x="34" y="56" width="96" height="28" rx="6" fill="#10B981"/>
+        <text x="82" y="74" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">续航 2–4 小时</text>
+        <text x="82" y="104" text-anchor="middle" font-size="9" fill="#047857">承受双足峰值大电流</text>
+        <text x="82" y="118" text-anchor="middle" font-size="8.8" fill="#047857">电芯均衡与 SOH 监控</text>
+
+        <line x1="156" y1="74" x2="186" y2="74" stroke="#059669" stroke-width="2" marker-end="url(#arPw)"/>
+
+        <rect x="190" y="20" width="144" height="108" rx="10" fill="#FFFBEB" stroke="#F59E0B"/>
+        <text x="262" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="#92400E">功耗分配与主动散热</text>
+        <text x="262" y="68" text-anchor="middle" font-size="9.5" fill="#B45309">• 算力板 60–150W 散热</text>
+        <text x="262" y="88" text-anchor="middle" font-size="9.5" fill="#B45309">• 大关节持续温升防降额</text>
+        <text x="262" y="108" text-anchor="middle" font-size="9.5" fill="#B45309">• 风道与 IP 防护平衡</text>
+
+        <line x1="336" y1="74" x2="366" y2="74" stroke="#059669" stroke-width="2" marker-end="url(#arPw)"/>
+
+        <rect x="370" y="20" width="140" height="108" rx="10" fill="#0F172A"/>
+        <text x="440" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="#F8FAFC">24h 补能策略</text>
+        <rect x="384" y="56" width="112" height="26" rx="5" fill="#1E293B" stroke="#38BDF8"/>
+        <text x="440" y="73" text-anchor="middle" font-size="9.2" fill="#7DD3FC">波谷自动视觉回充</text>
+        <rect x="384" y="88" width="112" height="26" rx="5" fill="#1E293B" stroke="#34D399"/>
+        <text x="440" y="105" text-anchor="middle" font-size="9.2" fill="#6EE7B7">3 分钟自动换电柜</text>
+      </svg>`;
+  }
+  // 6G. 机电降本与量产烤机标定（S1）
+  else if (["bd_me_bom", "bd_mfg_qa"].includes(id)) {
+    caption = "从实验室样机到千台量产一致性工程链路（DFM 降本 → 产线自动标定 → 7×24h 烤机准出）";
+    svg = `
+      <svg viewBox="0 0 520 144" width="100%" style="display:block;height:auto">
+        <defs><marker id="arM" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#0F172A"/></marker></defs>
+        <rect x="10" y="22" width="146" height="100" rx="9" fill="#EFF6FF" stroke="#3B82F6"/>
+        <text x="83" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#1E3A8A">DFM / BOM 降本</text>
+        <text x="83" y="70" text-anchor="middle" font-size="9.2" fill="#2563EB">• 国产核心部件替代</text>
+        <text x="83" y="88" text-anchor="middle" font-size="9.2" fill="#2563EB">• 模块快拆 15min 维修</text>
+        <text x="83" y="106" text-anchor="middle" font-size="9.2" fill="#2563EB">• 线束防疲劳寿命设计</text>
+
+        <line x1="158" y1="72" x2="184" y2="72" stroke="#0F172A" stroke-width="2" marker-end="url(#arM)"/>
+
+        <rect x="188" y="22" width="146" height="100" rx="9" fill="#EEF2FF" stroke="#6366F1"/>
+        <text x="261" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#312E81">产线自动化标定</text>
+        <text x="261" y="70" text-anchor="middle" font-size="9.2" fill="#4F46E5">• 关节机械零位标定</text>
+        <text x="261" y="88" text-anchor="middle" font-size="9.2" fill="#4F46E5">• 多相机手眼外参标定</text>
+        <text x="261" y="106" text-anchor="middle" font-size="9.2" fill="#4F46E5">• 写入机身 EEPROM</text>
+
+        <line x1="336" y1="72" x2="362" y2="72" stroke="#0F172A" stroke-width="2" marker-end="url(#arM)"/>
+
+        <rect x="366" y="22" width="144" height="100" rx="9" fill="#ECFDF5" stroke="#10B981"/>
+        <text x="438" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#065F46">7×24h 烤机与一致性</text>
+        <text x="438" y="70" text-anchor="middle" font-size="9.2" fill="#047857">• 筛除早期硬件失效</text>
+        <text x="438" y="88" text-anchor="middle" font-size="9.2" fill="#047857">• 保障千台表现一致</text>
+        <text x="438" y="106" text-anchor="middle" font-size="9.2" fill="#047857">• 同套模型跨机即用</text>
       </svg>`;
   }
   // 7. Data Pyramid (Teleop / UMI / Video / Synth / Clean / Recipe)

@@ -996,6 +996,28 @@ a {
   margin-right: 7px;
 }
 
+.glossary-rich {
+  padding: 10px 12px;
+}
+
+.glossary-rich-head {
+  margin-bottom: 6px;
+}
+
+.glossary-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-top: 6px;
+  border-top: 1px dashed #e2e8f0;
+  font-size: 12.2px;
+  color: var(--text-secondary);
+}
+
+.glossary-meta strong {
+  color: var(--text);
+}
+
 .inspector-crumb {
   display: flex;
   align-items: center;
