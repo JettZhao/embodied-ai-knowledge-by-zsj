@@ -52,13 +52,14 @@
 
   /* ==================== 3. MODULE 01: 3-VIEW LAYERED ARCHITECTURE ==================== */
   const ARCH_VIEWS = window.ARCH_VIEWS || [];
+  const GLOSSARY = window.TERM_GLOSSARY || {};
   let activeViewId = ARCH_VIEWS[0] ? ARCH_VIEWS[0].id : "";
   const activeModuleByView = {};
   ARCH_VIEWS.forEach((v) => {
-    const firstLayer = v.layers[0];
-    if (firstLayer && firstLayer.modules[0]) {
-      activeModuleByView[v.id] = firstLayer.modules[0].id;
-    }
+    // Default to a richly connected core module in each view
+    const preferred = { runtime: "rt_vla", build: "bd_posttrain", business: "bz_hitl_ops" }[v.id];
+    const hasPref = v.layers.some((l) => l.modules.some((m) => m.id === preferred));
+    activeModuleByView[v.id] = hasPref ? preferred : v.layers[0].modules[0].id;
   });
 
   function findModuleInView(view, modId) {
@@ -69,11 +70,110 @@
     return { layer: view.layers[0], mod: view.layers[0].modules[0] };
   }
 
+  function buildModuleIndex(view) {
+    const map = {};
+    view.layers.forEach((layer) => {
+      layer.modules.forEach((m) => {
+        map[m.id] = { layer, mod: m };
+      });
+    });
+    return map;
+  }
+
+  function drawDependencyLinks(view, curMod) {
+    const col = $("#archBandsCol");
+    const svg = $("#archLinksOverlay");
+    if (!col || !svg) return;
+
+    const colRect = col.getBoundingClientRect();
+    const width = colRect.width;
+    const height = colRect.height;
+    svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+
+    const activeEl = col.querySelector(`.arch-node[data-mod="${curMod.id}"]`);
+    if (!activeEl) {
+      svg.innerHTML = "";
+      return;
+    }
+
+    const getRelRect = (el) => {
+      const r = el.getBoundingClientRect();
+      return {
+        x: r.left - colRect.left,
+        y: r.top - colRect.top,
+        w: r.width,
+        h: r.height,
+        cx: r.left - colRect.left + r.width / 2,
+        cy: r.top - colRect.top + r.height / 2
+      };
+    };
+
+    const aRect = getRelRect(activeEl);
+    const paths = [];
+
+    const makeCurve = (fromRect, toRect, color, markerId, idx) => {
+      const sameRow = Math.abs(fromRect.cy - toRect.cy) < 28;
+      let x1, y1, x2, y2, cx1, cy1, cx2, cy2;
+
+      if (sameRow) {
+        const goRight = toRect.cx > fromRect.cx;
+        x1 = goRight ? fromRect.x + fromRect.w : fromRect.x;
+        y1 = fromRect.cy;
+        x2 = goRight ? toRect.x : toRect.x + toRect.w;
+        y2 = toRect.cy;
+        const lift = -22 - (idx % 3) * 8;
+        cx1 = (x1 + x2) / 2;
+        cy1 = y1 + lift;
+        cx2 = (x1 + x2) / 2;
+        cy2 = y2 + lift;
+      } else {
+        const goingDown = toRect.cy > fromRect.cy;
+        x1 = fromRect.cx;
+        y1 = goingDown ? fromRect.y + fromRect.h : fromRect.y;
+        x2 = toRect.cx;
+        y2 = goingDown ? toRect.y : toRect.y + toRect.h;
+        const dy = Math.max(28, Math.abs(y2 - y1) * 0.45);
+        cx1 = x1;
+        cy1 = goingDown ? y1 + dy : y1 - dy;
+        cx2 = x2;
+        cy2 = goingDown ? y2 - dy : y2 + dy;
+      }
+
+      return `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${cx1.toFixed(1)} ${cy1.toFixed(1)}, ${cx2.toFixed(1)} ${cy2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${color}" stroke-width="1.8" stroke-dasharray="5 3" opacity="0.82" marker-end="url(#${markerId})"/>`;
+    };
+
+    (curMod.upstream || []).forEach((uid, i) => {
+      const el = col.querySelector(`.arch-node[data-mod="${uid}"]`);
+      if (el) paths.push(makeCurve(getRelRect(el), aRect, "#059669", "arrowUp", i));
+    });
+
+    (curMod.downstream || []).forEach((did, i) => {
+      const el = col.querySelector(`.arch-node[data-mod="${did}"]`);
+      if (el) paths.push(makeCurve(aRect, getRelRect(el), "#D97706", "arrowDown", i));
+    });
+
+    svg.innerHTML = `
+      <defs>
+        <marker id="arrowUp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 9 5 L 0 9 z" fill="#059669"/>
+        </marker>
+        <marker id="arrowDown" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 9 5 L 0 9 z" fill="#D97706"/>
+        </marker>
+      </defs>
+      ${paths.join("")}
+    `;
+  }
+
   function renderArchitectureModule() {
     if (!ARCH_VIEWS.length) return;
     const view = ARCH_VIEWS.find((v) => v.id === activeViewId) || ARCH_VIEWS[0];
+    const modIndex = buildModuleIndex(view);
     const currentModId = activeModuleByView[view.id];
     const { layer: curLayer, mod: curMod } = findModuleInView(view, currentModId);
+
+    const upstreamSet = new Set(curMod.upstream || []);
+    const downstreamSet = new Set(curMod.downstream || []);
 
     // 1. Render 3-View Switcher Tabs
     $("#archViewTabs").innerHTML = ARCH_VIEWS.map(
@@ -87,14 +187,14 @@
     // 2. Render View Basis Note
     $("#archViewMeta").innerHTML = `
       <div><strong>架构依据：</strong>${view.basis}</div>
-      <span class="hint-text">点击左侧任意模块查看右侧深度拆解</span>
+      <span class="hint-text">点击任意模块高亮上下游依赖链路</span>
     `;
 
-    // 3. Render Left Layered Architecture Diagram
+    // 3. Render Left Layered Architecture Diagram (Pure module names, NO example text on cards!)
+    const totalModules = view.layers.reduce((sum, l) => sum + l.modules.length, 0);
     const bandsHtml = view.layers
       .map((layer, idx) => {
         const hasActive = layer.modules.some((m) => m.id === curMod.id);
-        const gridClass = layer.modules.length === 2 ? "arch-nodes-grid cols-2" : "arch-nodes-grid";
         const connector =
           idx < view.layers.length - 1
             ? `<div class="arch-connector" aria-hidden="true">↓ ↑</div>`
@@ -105,18 +205,34 @@
               <div class="arch-band-left">
                 <span class="layer-code" style="background:${layer.color}">${layer.code}</span>
                 <span class="arch-band-name">${layer.name}</span>
+                <span class="arch-band-count">(${layer.modules.length})</span>
               </div>
               <span class="arch-band-freq">${layer.freq}</span>
             </div>
-            <div class="${gridClass}">
+            <div class="arch-nodes-grid">
               ${layer.modules
-                .map(
-                  (m) => `
-                <button class="arch-node ${m.id === curMod.id ? "active" : ""}" data-mod="${m.id}" type="button" aria-pressed="${m.id === curMod.id}">
-                  <span class="arch-node-name">${m.name}</span>
-                  <span class="arch-node-tag">${m.tag}</span>
-                </button>`
-                )
+                .map((m) => {
+                  const isActive = m.id === curMod.id;
+                  const isUp = upstreamSet.has(m.id);
+                  const isDown = downstreamSet.has(m.id);
+                  const cls = isActive
+                    ? "active"
+                    : isUp
+                    ? "is-upstream"
+                    : isDown
+                    ? "is-downstream"
+                    : "is-dimmed";
+                  const relBadge = isUp
+                    ? `<span class="node-rel-badge up">↑输入</span>`
+                    : isDown
+                    ? `<span class="node-rel-badge down">↓输出</span>`
+                    : "";
+                  return `
+                    <button class="arch-node ${cls}" data-mod="${m.id}" type="button" aria-pressed="${isActive}">
+                      ${relBadge}
+                      <span class="arch-node-name">${m.name}</span>
+                    </button>`;
+                })
                 .join("")}
             </div>
           </div>
@@ -128,12 +244,22 @@
       <div class="arch-diagram-head">
         <div class="arch-diagram-title-row">
           <h3>${view.title}</h3>
-          <span class="badge badge-blue">共 ${view.layers.reduce((sum, l) => sum + l.modules.length, 0)} 个可交互知识模块</span>
+          <span class="badge badge-blue">5 层 · ${totalModules} 个细粒度模块</span>
         </div>
-        <div class="arch-flow-strip">${view.flowHint}</div>
+        <div class="arch-flow-strip">
+          <div class="arch-legend">
+            <span class="legend-item"><i class="legend-dot cur"></i>当前选中</span>
+            <span class="legend-item"><i class="legend-dot up"></i>上游输入依赖（${upstreamSet.size}）</span>
+            <span class="legend-item"><i class="legend-dot down"></i>下游驱动输出（${downstreamSet.size}）</span>
+          </div>
+          <span class="hint-text">悬停任意模块可清晰查看</span>
+        </div>
       </div>
       <div class="arch-diagram-body">
-        <div class="arch-bands-col">${bandsHtml}</div>
+        <div class="arch-bands-col" id="archBandsCol">
+          <svg class="arch-links-overlay" id="archLinksOverlay" aria-hidden="true"></svg>
+          ${bandsHtml}
+        </div>
         <div class="arch-side-bus" title="${view.sideBus.title} · ${view.sideBus.sub}">
           <div class="arch-side-bus-inner">
             <span class="arch-side-bus-title">${view.sideBus.title}</span>
@@ -143,14 +269,63 @@
       </div>
     `;
 
-    // 4. Render Right Module Deep-Dive Inspector (NO transfer fit block per user request)
+    // 4. Render Right Inspector (Relations + Visual Schematic + Term Glossary + 4 Deep-Dive Blocks)
+    const upChips = (curMod.upstream || [])
+      .filter((id) => modIndex[id])
+      .map(
+        (id) =>
+          `<button class="rel-chip up" data-jump="${id}" type="button">↑ ${modIndex[id].layer.code} ${modIndex[id].mod.name}</button>`
+      )
+      .join("");
+    const downChips = (curMod.downstream || [])
+      .filter((id) => modIndex[id])
+      .map(
+        (id) =>
+          `<button class="rel-chip down" data-jump="${id}" type="button">↓ ${modIndex[id].layer.code} ${modIndex[id].mod.name}</button>`
+      )
+      .join("");
+
+    const glossaryHtml = (curMod.examples || [])
+      .map((term) => {
+        const def = GLOSSARY[term] || "该模块中的核心工程术语与典型技术代表。";
+        return `<div class="glossary-item"><span class="glossary-term">${term}</span>${def}</div>`;
+      })
+      .join("");
+
+    const visualHtml =
+      typeof window.renderModuleVisual === "function"
+        ? window.renderModuleVisual(curMod, curLayer, view)
+        : "";
+
     $("#archInspector").innerHTML = `
       <div class="inspector-crumb">
         <span class="inspector-path">${view.tabTitle} / ${curLayer.code} ${curLayer.name}</span>
-        <span class="badge badge-indigo">${curMod.tag}</span>
+        <span class="badge badge-indigo">${curLayer.freq}</span>
       </div>
       <h3 class="inspector-title">${curMod.name}</h3>
       <p class="inspector-summary">${curMod.summary}</p>
+
+      <!-- Module Dependency Relationships -->
+      <div class="rel-panel">
+        <div class="rel-row">
+          <span class="rel-label up">上游输入：</span>
+          <div class="rel-chips">${upChips || '<span class="rel-empty">物理底层源头模块（无更上游输入）</span>'}</div>
+        </div>
+        <div class="rel-row">
+          <span class="rel-label down">下游驱动：</span>
+          <div class="rel-chips">${downChips || '<span class="rel-empty">业务终局输出模块（无更下游输出）</span>'}</div>
+        </div>
+      </div>
+
+      <!-- Visual Schematic Illustration -->
+      ${visualHtml}
+
+      <!-- Core Term Explanations (Moved from left cards!) -->
+      <div class="glossary-block">
+        <h5>核心名词与典型示例解析</h5>
+        <div class="glossary-list">${glossaryHtml}</div>
+      </div>
+
       <div class="inspector-sections">
         <div class="ins-block blue">
           <h5>一、知识定义与核心原理</h5>
@@ -171,6 +346,9 @@
       </div>
     `;
 
+    // Draw SVG dependency curves after layout settles
+    requestAnimationFrame(() => drawDependencyLinks(view, curMod));
+
     // Bind events
     $$(".arch-view-tab", $("#archViewTabs")).forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -188,8 +366,27 @@
         }
       });
     });
+
+    $$(".rel-chip", $("#archInspector")).forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeModuleByView[view.id] = btn.dataset.jump;
+        renderArchitectureModule();
+      });
+    });
   }
   renderArchitectureModule();
+
+  let archResizeTimer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(archResizeTimer);
+    archResizeTimer = setTimeout(() => {
+      const view = ARCH_VIEWS.find((v) => v.id === activeViewId);
+      if (view) {
+        const { mod } = findModuleInView(view, activeModuleByView[view.id]);
+        drawDependencyLinks(view, mod);
+      }
+    }, 120);
+  });
 
   $("#industryInsights").innerHTML = D.industryInsights
     .map(
