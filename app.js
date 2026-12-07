@@ -1266,4 +1266,167 @@
       }
     });
   });
+
+  /* ==================== 11. GLOBAL ENGLISH ACRONYM HOVER TOOLTIPS ==================== */
+  const ACRONYMS = window.ACRONYM_DICT || {};
+  const acronymKeys = Object.keys(ACRONYMS).sort((a, b) => b.length - a.length);
+  const acronymRegex = acronymKeys.length
+    ? new RegExp(
+        `(?<![A-Za-z0-9])(${acronymKeys.map(escapeRegExp).join("|")})(?![A-Za-z0-9])`,
+        "g"
+      )
+    : null;
+
+  const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "SVG", "TEXTAREA", "INPUT", "SELECT", "OPTION", "ABBR"]);
+  let isEnhancingAcronyms = false;
+
+  function shouldSkipElement(el) {
+    if (!el || el.nodeType !== 1) return true;
+    if (SKIP_TAGS.has(el.tagName)) return true;
+    if (el.closest("svg, #abbrTooltip, .section-eyebrow, .brand-tag, .version-pill, .insight-num, .gate-num, .layer-code, .exp-period")) {
+      return true;
+    }
+    return false;
+  }
+
+  function enhanceAcronyms(root) {
+    if (!acronymRegex || !root || isEnhancingAcronyms) return;
+    isEnhancingAcronyms = true;
+    try {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          if (!node.nodeValue || !/[A-Za-z0-9]/.test(node.nodeValue)) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          const parent = node.parentElement;
+          if (!parent || shouldSkipElement(parent)) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+
+      const textNodes = [];
+      let n;
+      while ((n = walker.nextNode())) textNodes.push(n);
+
+      textNodes.forEach((textNode) => {
+        const val = textNode.nodeValue;
+        const parent = textNode.parentElement;
+        if (!parent) return;
+
+        // If inside an existing clickable inline-term button whose whole text is an acronym, attach data-abbr directly
+        if (parent.classList.contains("inline-term") && ACRONYMS[val.trim()]) {
+          parent.dataset.abbr = val.trim();
+          parent.removeAttribute("title");
+          return;
+        }
+
+        acronymRegex.lastIndex = 0;
+        if (!acronymRegex.test(val)) return;
+        acronymRegex.lastIndex = 0;
+
+        const frag = document.createDocumentFragment();
+        let lastIdx = 0;
+        let match;
+        while ((match = acronymRegex.exec(val)) !== null) {
+          const word = match[1];
+          const start = match.index;
+          if (start > lastIdx) {
+            frag.appendChild(document.createTextNode(val.slice(lastIdx, start)));
+          }
+          const abbr = document.createElement("abbr");
+          abbr.className = "abbr-tip";
+          abbr.dataset.abbr = word;
+          abbr.textContent = word;
+          frag.appendChild(abbr);
+          lastIdx = start + word.length;
+        }
+        if (lastIdx < val.length) {
+          frag.appendChild(document.createTextNode(val.slice(lastIdx)));
+        }
+        parent.replaceChild(frag, textNode);
+      });
+    } finally {
+      isEnhancingAcronyms = false;
+    }
+  }
+
+  // Instant viewport-clamped floating tooltip
+  const abbrTooltip = $("#abbrTooltip");
+  let activeAbbrEl = null;
+
+  function showAbbrTooltip(targetEl) {
+    if (!abbrTooltip || !targetEl) return;
+    const key = targetEl.dataset.abbr;
+    const info = ACRONYMS[key];
+    if (!info) return;
+
+    const hasWiki = Boolean(targetEl.dataset.wiki || targetEl.closest("[data-wiki]"));
+    abbrTooltip.innerHTML = `
+      <div class="abbr-tt-head">
+        <span class="abbr-tt-key">${key}</span>
+        <span class="abbr-tt-full">${info.full}</span>
+      </div>
+      <div class="abbr-tt-zh">${info.zh}</div>
+      ${hasWiki ? '<div class="abbr-tt-hint">💡 点击可展开底层实现原理与图解</div>' : ""}
+    `;
+    abbrTooltip.classList.add("visible");
+    abbrTooltip.setAttribute("aria-hidden", "false");
+
+    const rect = targetEl.getBoundingClientRect();
+    const ttRect = abbrTooltip.getBoundingClientRect();
+    const pad = 10;
+    let left = rect.left + rect.width / 2 - ttRect.width / 2;
+    left = Math.max(pad, Math.min(window.innerWidth - ttRect.width - pad, left));
+
+    let top = rect.top - ttRect.height - 10;
+    if (top < pad) {
+      top = rect.bottom + 10;
+    }
+    abbrTooltip.style.left = `${left.toFixed(1)}px`;
+    abbrTooltip.style.top = `${top.toFixed(1)}px`;
+    activeAbbrEl = targetEl;
+  }
+
+  function hideAbbrTooltip() {
+    if (!abbrTooltip) return;
+    abbrTooltip.classList.remove("visible");
+    abbrTooltip.setAttribute("aria-hidden", "true");
+    activeAbbrEl = null;
+  }
+
+  document.addEventListener("mouseover", (e) => {
+    const el = e.target.closest("[data-abbr]");
+    if (el) {
+      if (el !== activeAbbrEl) showAbbrTooltip(el);
+    } else if (activeAbbrEl) {
+      hideAbbrTooltip();
+    }
+  });
+
+  document.addEventListener("focusin", (e) => {
+    const el = e.target.closest("[data-abbr]");
+    if (el) showAbbrTooltip(el);
+  });
+
+  document.addEventListener("focusout", () => {
+    if (activeAbbrEl) hideAbbrTooltip();
+  });
+
+  window.addEventListener("scroll", hideAbbrTooltip, { passive: true });
+
+  // Enhance initial full document + watch dynamic updates automatically
+  enhanceAcronyms(document.body);
+  const acronymObserver = new MutationObserver((mutations) => {
+    if (isEnhancingAcronyms) return;
+    const targets = new Set();
+    mutations.forEach((m) => {
+      if (m.type === "childList" && m.addedNodes.length > 0 && m.target && m.target.nodeType === 1) {
+        if (!shouldSkipElement(m.target)) targets.add(m.target);
+      }
+    });
+    targets.forEach((t) => enhanceAcronyms(t));
+  });
+  acronymObserver.observe(document.body, { childList: true, subtree: true });
 })();
