@@ -62,9 +62,10 @@ a {
 }
 
 .container {
-  max-width: 1160px;
+  width: 100%;
+  max-width: none;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 clamp(18px, 2.6vw, 48px);
 }
 
 .section {
@@ -82,8 +83,8 @@ a {
 }
 
 .section-header {
-  max-width: 780px;
-  margin-bottom: 40px;
+  max-width: 980px;
+  margin-bottom: 34px;
 }
 
 .section-eyebrow {
@@ -311,10 +312,10 @@ a {
 
 .hero-title {
   margin: 0 0 20px;
-  font-size: clamp(30px, 4.5vw, 48px);
+  font-size: clamp(30px, 4vw, 48px);
   line-height: 1.2;
   letter-spacing: -0.025em;
-  max-width: 860px;
+  max-width: 1080px;
 }
 
 .gradient-text {
@@ -327,7 +328,7 @@ a {
   margin: 0 0 28px;
   font-size: 17px;
   color: var(--text-secondary);
-  max-width: 780px;
+  max-width: 960px;
 }
 
 .hero-cta {
@@ -540,13 +541,13 @@ a {
 
 .arch-workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
-  gap: 20px;
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+  gap: 24px;
   align-items: start;
 }
 
 .arch-diagram-panel {
-  padding: 20px 20px 22px;
+  padding: 24px 26px 26px;
   background: #ffffff;
 }
 
@@ -584,8 +585,8 @@ a {
 
 .arch-diagram-body {
   display: grid;
-  grid-template-columns: 1fr 44px;
-  gap: 12px;
+  grid-template-columns: 1fr 48px;
+  gap: 14px;
   align-items: stretch;
 }
 
@@ -600,7 +601,7 @@ a {
   border: 1px solid var(--border);
   border-left-width: 4px;
   border-radius: 10px;
-  padding: 11px 12px 12px;
+  padding: 13px 15px 14px;
   transition: border-color 0.16s ease, background 0.16s ease;
 }
 
@@ -654,7 +655,7 @@ a {
 .arch-nodes-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: 11px;
 }
 
 .arch-nodes-grid.cols-2 {
@@ -665,14 +666,14 @@ a {
   text-align: left;
   background: #ffffff;
   border: 1.5px solid var(--border);
-  border-radius: 8px;
-  padding: 9px 10px;
+  border-radius: 9px;
+  padding: 11px 13px;
   cursor: pointer;
   transition: all 0.16s ease;
   font-family: inherit;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   position: relative;
 }
 
@@ -690,17 +691,17 @@ a {
 }
 
 .arch-node-name {
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.35;
   color: var(--text);
 }
 
 .arch-node-tag {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-muted);
-  line-height: 1.25;
+  line-height: 1.3;
 }
 
 .arch-node.active .arch-node-name {
@@ -757,7 +758,7 @@ a {
 
 /* Right Inspector Panel */
 .arch-inspector {
-  padding: 22px 24px;
+  padding: 24px 28px;
   position: sticky;
   top: 82px;
 }
@@ -804,7 +805,7 @@ a {
   border: 1px solid var(--border);
   border-left-width: 3px;
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  padding: 11px 14px;
+  padding: 13px 16px;
 }
 
 .ins-block.blue { border-left-color: var(--primary); }
@@ -813,16 +814,16 @@ a {
 .ins-block.amber { border-left-color: var(--amber); }
 
 .ins-block h5 {
-  margin: 0 0 7px;
-  font-size: 13px;
+  margin: 0 0 8px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--text);
 }
 
 .ins-block ul {
   margin: 0;
-  padding-left: 17px;
-  font-size: 13px;
+  padding-left: 18px;
+  font-size: 13.5px;
   color: var(--text-secondary);
 }
 
@@ -894,8 +895,8 @@ a {
 /* ==================== MODULE 02: 5 COMPANIES ==================== */
 .landscape-grid {
   display: grid;
-  grid-template-columns: 420px 1fr;
-  gap: 20px;
+  grid-template-columns: minmax(420px, 0.85fr) minmax(0, 1.45fr);
+  gap: 24px;
   align-items: stretch;
 }
 
@@ -1107,8 +1108,8 @@ a {
 
 .scoring-workspace {
   display: grid;
-  grid-template-columns: 360px 1fr;
-  gap: 20px;
+  grid-template-columns: minmax(380px, 0.82fr) minmax(0, 1.38fr);
+  gap: 24px;
   align-items: start;
 }
 
