@@ -574,6 +574,17 @@ a {
   color: var(--text);
 }
 
+.arch-standard-banner {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1e3a8a;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  padding: 6px 11px;
+  border-radius: 7px;
+  line-height: 1.45;
+}
+
 .arch-flow-strip {
   display: flex;
   align-items: center;
@@ -849,66 +860,115 @@ a {
   background: var(--bg-alt);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 11px 14px;
+  padding: 12px 14px;
   margin-bottom: 14px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
-.rel-row {
+.rel-panel.rel-static {
+  background: #f8fafc;
+  border-left: 3px solid #475569;
+  gap: 6px;
+}
+
+.rel-static-badge {
+  display: inline-block;
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #334155;
+  background: #e2e8f0;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.rel-static-text {
+  margin: 0;
+  font-size: 12.8px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.rel-group {
   display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .rel-label {
   font-size: 12px;
   font-weight: 700;
-  white-space: nowrap;
-  padding-top: 3px;
 }
 
 .rel-label.up { color: var(--green); }
 .rel-label.down { color: var(--amber); }
 
-.rel-chips {
+.rel-flow-list {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  flex: 1;
+  flex-direction: column;
+  gap: 5px;
 }
 
-.rel-chip {
-  border: 1px solid transparent;
-  border-radius: 999px;
-  padding: 3px 10px;
-  font-size: 12px;
-  font-weight: 600;
+.rel-flow-item {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  text-align: left;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
   cursor: pointer;
   font-family: inherit;
   transition: all 0.15s ease;
 }
 
-.rel-chip.up {
+.rel-flow-item.up:hover {
+  border-color: #10b981;
+  background: #ecfdf5;
+}
+
+.rel-flow-item.down:hover {
+  border-color: #f59e0b;
+  background: #fffbeb;
+}
+
+.rel-node-pill {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.rel-node-pill.up {
   background: #ecfdf5;
   color: #065f46;
-  border-color: #a7f3d0;
+  border: 1px solid #a7f3d0;
 }
-.rel-chip.up:hover { background: #059669; color: #fff; border-color: #059669; }
 
-.rel-chip.down {
+.rel-node-pill.down {
   background: #fffbeb;
   color: #92400e;
-  border-color: #fde68a;
+  border: 1px solid #fde68a;
 }
-.rel-chip.down:hover { background: #d97706; color: #fff; border-color: #d97706; }
+
+.rel-medium {
+  font-size: 12.2px;
+  color: var(--text-secondary);
+}
+
+.rel-medium strong {
+  color: var(--text);
+}
 
 .rel-empty {
   font-size: 12px;
   color: var(--text-muted);
-  padding-top: 3px;
 }
 
 /* Visual Schematic Card in Inspector */

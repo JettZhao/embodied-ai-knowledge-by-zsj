@@ -52,6 +52,7 @@
 
   /* ==================== 3. MODULE 01: 3-VIEW LAYERED ARCHITECTURE + TERM WIKI ==================== */
   const ARCH_VIEWS = window.ARCH_VIEWS || [];
+  const ARCH_RELATIONS = window.ARCH_RELATIONS || {};
   const GLOSSARY = window.TERM_GLOSSARY || {};
   const TERM_WIKI = window.TERM_WIKI || {};
 
@@ -259,6 +260,22 @@
     return map;
   }
 
+  function getModuleRelations(viewId, modId) {
+    const relCfg = ARCH_RELATIONS[viewId] || {
+      standardTitle: "连线标准：上下游依赖流向",
+      upBadge: "↑传入",
+      downBadge: "↓传出",
+      upTitle: "上游输入：",
+      downTitle: "下游输出：",
+      staticNotes: {},
+      edges: []
+    };
+    const inEdges = (relCfg.edges || []).filter((e) => e.to === modId);
+    const outEdges = (relCfg.edges || []).filter((e) => e.from === modId);
+    const staticNote = (relCfg.staticNotes && relCfg.staticNotes[modId]) || null;
+    return { relCfg, inEdges, outEdges, staticNote };
+  }
+
   function drawDependencyLinks(view, curMod) {
     const col = $("#archBandsCol");
     const svg = $("#archLinksOverlay");
@@ -271,6 +288,12 @@
 
     const activeEl = col.querySelector(`.arch-node[data-mod="${curMod.id}"]`);
     if (!activeEl) {
+      svg.innerHTML = "";
+      return;
+    }
+
+    const { inEdges, outEdges } = getModuleRelations(view.id, curMod.id);
+    if (!inEdges.length && !outEdges.length) {
       svg.innerHTML = "";
       return;
     }
@@ -295,7 +318,6 @@
       let x1, y1, x2, y2, cx1, cy1, cx2, cy2;
 
       if (sameRow) {
-        // Route cleanly above the cards via top edges so curves never cut across intermediate card labels
         x1 = fromRect.cx;
         y1 = fromRect.y;
         x2 = toRect.cx;
@@ -319,16 +341,16 @@
         cy2 = goingDown ? y2 - dy : y2 + dy;
       }
 
-      return `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${cx1.toFixed(1)} ${cy1.toFixed(1)}, ${cx2.toFixed(1)} ${cy2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${color}" stroke-width="1.8" stroke-dasharray="5 3" opacity="0.82" marker-end="url(#${markerId})"/>`;
+      return `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${cx1.toFixed(1)} ${cy1.toFixed(1)}, ${cx2.toFixed(1)} ${cy2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${color}" stroke-width="1.85" stroke-dasharray="5 3" opacity="0.85" marker-end="url(#${markerId})"/>`;
     };
 
-    (curMod.upstream || []).forEach((uid, i) => {
-      const el = col.querySelector(`.arch-node[data-mod="${uid}"]`);
+    inEdges.forEach((edge, i) => {
+      const el = col.querySelector(`.arch-node[data-mod="${edge.from}"]`);
       if (el) paths.push(makeCurve(getRelRect(el), aRect, "#059669", "arrowUp", i));
     });
 
-    (curMod.downstream || []).forEach((did, i) => {
-      const el = col.querySelector(`.arch-node[data-mod="${did}"]`);
+    outEdges.forEach((edge, i) => {
+      const el = col.querySelector(`.arch-node[data-mod="${edge.to}"]`);
       if (el) paths.push(makeCurve(aRect, getRelRect(el), "#D97706", "arrowDown", i));
     });
 
@@ -351,9 +373,11 @@
     const modIndex = buildModuleIndex(view);
     const currentModId = activeModuleByView[view.id];
     const { layer: curLayer, mod: curMod } = findModuleInView(view, currentModId);
+    const { relCfg, inEdges, outEdges, staticNote } = getModuleRelations(view.id, curMod.id);
 
-    const upstreamSet = new Set(curMod.upstream || []);
-    const downstreamSet = new Set(curMod.downstream || []);
+    const upstreamSet = new Set(inEdges.map((e) => e.from));
+    const downstreamSet = new Set(outEdges.map((e) => e.to));
+    const hasRelations = upstreamSet.size > 0 || downstreamSet.size > 0;
 
     // 1. Render 3-View Switcher Tabs
     $("#archViewTabs").innerHTML = ARCH_VIEWS.map(
@@ -370,7 +394,7 @@
       <button type="button" class="dict-open-btn" id="openDictBtn">📖 专业名词原理词典（${Object.keys(TERM_WIKI).length} 专题）</button>
     `;
 
-    // 3. Render Left Layered Architecture Diagram (Pure module names, NO example text on cards!)
+    // 3. Render Left Layered Architecture Diagram (Pure module names, strict single-standard arrows!)
     const totalModules = view.layers.reduce((sum, l) => sum + l.modules.length, 0);
     const bandsHtml = view.layers
       .map((layer, idx) => {
@@ -401,11 +425,13 @@
                     ? "is-upstream"
                     : isDown
                     ? "is-downstream"
-                    : "is-dimmed";
+                    : hasRelations
+                    ? "is-dimmed"
+                    : "";
                   const relBadge = isUp
-                    ? `<span class="node-rel-badge up">↑输入</span>`
+                    ? `<span class="node-rel-badge up">${relCfg.upBadge}</span>`
                     : isDown
-                    ? `<span class="node-rel-badge down">↓输出</span>`
+                    ? `<span class="node-rel-badge down">${relCfg.downBadge}</span>`
                     : "";
                   return `
                     <button class="arch-node ${cls}" data-mod="${m.id}" type="button" aria-pressed="${isActive}">
@@ -426,13 +452,14 @@
           <h3>${view.title}</h3>
           <span class="badge badge-blue">5 层 · ${totalModules} 个细粒度模块</span>
         </div>
+        <div class="arch-standard-banner">${relCfg.standardTitle}</div>
         <div class="arch-flow-strip">
           <div class="arch-legend">
             <span class="legend-item"><i class="legend-dot cur"></i>当前选中</span>
-            <span class="legend-item"><i class="legend-dot up"></i>上游输入依赖（${upstreamSet.size}）</span>
-            <span class="legend-item"><i class="legend-dot down"></i>下游驱动输出（${downstreamSet.size}）</span>
+            <span class="legend-item"><i class="legend-dot up"></i>${relCfg.upBadge}（${upstreamSet.size}）</span>
+            <span class="legend-item"><i class="legend-dot down"></i>${relCfg.downBadge}（${downstreamSet.size}）</span>
           </div>
-          <span class="hint-text">悬停任意模块可清晰查看</span>
+          <span class="hint-text">右侧可查看每条连线的具体传递物</span>
         </div>
       </div>
       <div class="arch-diagram-body">
@@ -449,21 +476,52 @@
       </div>
     `;
 
-    // 4. Render Right Inspector (Relations + Visual Schematic + Term Glossary + 4 Deep-Dive Blocks)
-    const upChips = (curMod.upstream || [])
-      .filter((id) => modIndex[id])
-      .map(
-        (id) =>
-          `<button class="rel-chip up" data-jump="${id}" type="button">↑ ${modIndex[id].layer.code} ${modIndex[id].mod.name}</button>`
-      )
-      .join("");
-    const downChips = (curMod.downstream || [])
-      .filter((id) => modIndex[id])
-      .map(
-        (id) =>
-          `<button class="rel-chip down" data-jump="${id}" type="button">↓ ${modIndex[id].layer.code} ${modIndex[id].mod.name}</button>`
-      )
-      .join("");
+    // 4. Render Right Inspector (Explicit Labeled Flows + Visual Schematic + Term Glossary + 4 Deep-Dive Blocks)
+    const relPanelHtml = staticNote
+      ? `<div class="rel-panel rel-static">
+           <div class="rel-static-badge">静态物理承载约束 · 无运行时信号流</div>
+           <p class="rel-static-text">${staticNote}</p>
+         </div>`
+      : `<div class="rel-panel">
+           <div class="rel-group">
+             <div class="rel-label up">${relCfg.upTitle}</div>
+             <div class="rel-flow-list">
+               ${
+                 inEdges.length
+                   ? inEdges
+                       .filter((e) => modIndex[e.from])
+                       .map(
+                         (e) => `
+                       <button class="rel-flow-item up" data-jump="${e.from}" type="button">
+                         <span class="rel-node-pill up">${modIndex[e.from].layer.code} ${modIndex[e.from].mod.name}</span>
+                         <span class="rel-medium">→ 传入：<strong>${e.label}</strong></span>
+                       </button>`
+                       )
+                       .join("")
+                   : '<span class="rel-empty">流程源头模块（无上游传入流）</span>'
+               }
+             </div>
+           </div>
+           <div class="rel-group">
+             <div class="rel-label down">${relCfg.downTitle}</div>
+             <div class="rel-flow-list">
+               ${
+                 outEdges.length
+                   ? outEdges
+                       .filter((e) => modIndex[e.to])
+                       .map(
+                         (e) => `
+                       <button class="rel-flow-item down" data-jump="${e.to}" type="button">
+                         <span class="rel-medium">传出：<strong>${e.label}</strong> →</span>
+                         <span class="rel-node-pill down">${modIndex[e.to].layer.code} ${modIndex[e.to].mod.name}</span>
+                       </button>`
+                       )
+                       .join("")
+                   : '<span class="rel-empty">业务终局输出模块（无更下游流向）</span>'
+               }
+             </div>
+           </div>
+         </div>`;
 
     const glossaryHtml = (curMod.examples || [])
       .map((term) => {
@@ -505,16 +563,7 @@
       <p class="inspector-summary">${linkTerms(curMod.summary)}</p>
 
       <!-- Module Dependency Relationships -->
-      <div class="rel-panel">
-        <div class="rel-row">
-          <span class="rel-label up">上游输入：</span>
-          <div class="rel-chips">${upChips || '<span class="rel-empty">物理底层源头模块（无更上游输入）</span>'}</div>
-        </div>
-        <div class="rel-row">
-          <span class="rel-label down">下游驱动：</span>
-          <div class="rel-chips">${downChips || '<span class="rel-empty">业务终局输出模块（无更下游输出）</span>'}</div>
-        </div>
-      </div>
+      ${relPanelHtml}
 
       <!-- Visual Schematic Illustration -->
       ${visualHtml}
@@ -566,7 +615,7 @@
       });
     });
 
-    $$(".rel-chip", $("#archInspector")).forEach((btn) => {
+    $$("[data-jump]", $("#archInspector")).forEach((btn) => {
       btn.addEventListener("click", () => {
         activeModuleByView[view.id] = btn.dataset.jump;
         renderArchitectureModule();
