@@ -660,6 +660,49 @@
         ? window.renderModuleVisual(curMod, curLayer, view)
         : "";
 
+    const humanCompareHtml =
+      curMod.humanCompare && curMod.humanCompare.length
+        ? `
+        <div class="human-compare-block">
+          <div class="hc-head">
+            <h5>人机物理参数量化对比（Human vs Robot · 2026 基线）</h5>
+            <div class="hc-legend">
+              <span class="hc-pill behind">人类领先</span>
+              <span class="hc-pill ahead">机器人反超</span>
+              <span class="hc-pill mixed">各有胜负</span>
+            </div>
+          </div>
+          <div class="hc-table-wrap">
+            <table class="hc-table">
+              <thead>
+                <tr>
+                  <th>核心维度</th>
+                  <th>人类基线（Human）</th>
+                  <th>当前机器人（2026）</th>
+                  <th>量化差距与工程结论</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${curMod.humanCompare
+                  .map(
+                    (row) => `
+                  <tr>
+                    <td><strong>${linkTerms(row.dim)}</strong></td>
+                    <td>${linkTerms(row.human)}</td>
+                    <td>${linkTerms(row.robot)}</td>
+                    <td>
+                      <span class="hc-pill ${row.status}">${row.gap}</span>
+                      <div class="hc-note">${linkTerms(row.note)}</div>
+                    </td>
+                  </tr>`
+                  )
+                  .join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>`
+        : "";
+
     $("#archInspector").innerHTML = `
       <div class="inspector-crumb">
         <span class="inspector-path">${view.tabTitle} / ${curLayer.code} ${curLayer.name}</span>
@@ -673,6 +716,9 @@
 
       <!-- Visual Schematic Illustration -->
       ${visualHtml}
+
+      <!-- Human vs Robot Quantitative Benchmark (L1 Hardware Layer) -->
+      ${humanCompareHtml}
 
       <!-- Core Term Explanations (Moved from left cards!) -->
       <div class="glossary-block">

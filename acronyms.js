@@ -91,6 +91,8 @@ window.ACRONYM_DICT = {
   "MCU": { full: "Microcontroller Unit", zh: "微控制器：运行独立底层实时控制或硬件安全急停监控的微型芯片" },
   "RT-Linux": { full: "Real-Time Linux", zh: "实时补丁 Linux 系统：确保 1kHz 运控线程微秒级准时执行不被卡顿打断" },
   "TOPS": { full: "Tera Operations Per Second", zh: "每秒万亿次运算：衡量端侧 AI 芯片标称算力大小的常用单位" },
+  "TFLOPS": { full: "Tera Floating-Point Operations Per Second", zh: "每秒万亿次浮点运算：衡量芯片高精度浮点计算吞吐的核心单位" },
+  "HDR": { full: "High Dynamic Range", zh: "高动态范围：在同一画面中同时看清强逆光亮部与暗处细节的成像能力" },
   "TDP": { full: "Thermal Design Power", zh: "热设计功耗：芯片满载时的散热功耗上限（直接影响机身散热与续航）" },
   "CAN-FD": { full: "Controller Area Network Flexible Data-Rate", zh: "高带宽抗干扰串行控制总线，广泛用于汽车与轻型机器人关节通信" },
   "STO": { full: "Safe Torque Off", zh: "安全力矩关断：绕过软件、直接物理切断电机驱动电源的硬件级急停保护" },
