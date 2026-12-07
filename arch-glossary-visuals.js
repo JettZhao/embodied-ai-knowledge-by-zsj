@@ -122,9 +122,21 @@ window.TERM_GLOSSARY = {
   },
   "小尺寸低重心消费级": {
     def: "身高约 50–80cm、低重心轻量化的迷你人形或小型室内外移动交互本体。",
-    products: "乐享科技（元点智能）M1“小迷你” / W-Bot、轻量教育陪伴小人形",
+    products: "乐享科技（元点智能）M1“小迷你”、轻量教育陪伴小人形",
     scene: "家庭客厅看护、康养机构夜间安全巡护、幼儿园情绪与行为监测、泛 C 端情感陪伴与互动娱乐。",
     why: "全尺寸大人形摔倒可能砸伤老人小孩且动辄数十万元；缩小尺寸降低动能与 BOM，才能率先满足“本质安全 + 消费级可支付价格 + 批量交付”。"
+  },
+  "四足 / 轮足机器狗": {
+    def: "四条仿生腿（或腿端带驱动轮）的低重心静态/动态高稳定构型，顶部可模块化加装单臂或传感云台。",
+    products: "宇树 Go2 / B2-W（轮足）、波士顿动力 Spot、云深处绝影 X30",
+    scene: "变电站/化工厂/管廊高危巡检、消防应急救援、山地物资背负运输、园区安防及消费级陪伴。",
+    why: "四点支撑天然拥有远超双足的抗摔稳定性、大背负负载（可达 40kg+）与崎岖越障能力，是当前商业化成熟度最高、最早实现规模盈利的足式具身本体。"
+  },
+  "专用异形具身终端": {
+    def: "完全跳出“人形”框架、围绕特定物理任务重构身体的非人形具身智能体（如扁平底盘+折叠机械臂、全地形履带平台等）。",
+    products: "石头 G30 Space / 追觅仿生机械手扫地机（能捡袜子/拖鞋）、乐享 W-Bot 履带交互平台、高空幕墙/农业采摘移动臂",
+    scene: "家庭地面清扫与杂物整理（需钻入 10cm 沙发/床底）、草地露营户外跟拍、大棚采摘、医院物流与商业自动洗地。",
+    why: "具身智能的本质是“大脑+身体与物理世界交互”，很多任务人形反而是最笨拙的构型（人形钻不进床底、洗地效率不如圆盘）；异形专机把任务效率、安全与成本推到极致，是当前最快进千家万户的具身形态。"
   },
 
   "无框力矩电机": {
@@ -611,60 +623,89 @@ window.renderModuleVisual = function (mod, layer, view) {
         <rect x="448" y="96" width="52" height="22" rx="5" fill="#fff" stroke="#059669"/><text x="474" y="110" text-anchor="middle" font-size="9" fill="#065F46">把手部件</text>
       </svg>`;
   }
-  // 6A. 本体构型与机身结构：四大构型直观轮廓对比图
+  // 6A. 本体构型与机身结构：六大具身本体构型全景图（人形系 + 非人形/四足/异形专机）
   else if (id === "rt_structure") {
-    caption = "四大主流具身本体构型直观对比（全尺寸双足 vs 轮式双臂升降 vs 模块化多形态 vs 小尺寸消费级）";
+    caption = "六大主流具身本体构型谱系（人形通用系 + 四足越障系 + 专用异形具身终端：具身智能 ≠ 只有人形）";
     svg = `
-      <svg viewBox="0 0 520 172" width="100%" style="display:block;height:auto">
-        <!-- Card 1: Full-size Bipedal -->
-        <rect x="6" y="8" width="120" height="156" rx="9" fill="#EFF6FF" stroke="#93C5FD"/>
-        <text x="66" y="26" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1E3A8A">全尺寸双足人形</text>
-        <circle cx="66" cy="46" r="8" fill="#2563EB"/>
-        <rect x="55" y="56" width="22" height="32" rx="4" fill="#3B82F6"/>
-        <line x1="55" y1="60" x2="40" y2="86" stroke="#1D4ED8" stroke-width="3.5" stroke-linecap="round"/>
-        <line x1="77" y1="60" x2="92" y2="86" stroke="#1D4ED8" stroke-width="3.5" stroke-linecap="round"/>
-        <line x1="60" y1="88" x2="54" y2="122" stroke="#1E40AF" stroke-width="4" stroke-linecap="round"/>
-        <line x1="72" y1="88" x2="78" y2="122" stroke="#1E40AF" stroke-width="4" stroke-linecap="round"/>
-        <text x="66" y="138" text-anchor="middle" font-size="8.8" font-weight="600" fill="#1E40AF">Oli / H1 / 远征</text>
-        <text x="66" y="152" text-anchor="middle" font-size="8.2" fill="#475569">全人类空间 · 通用终局</text>
+      <svg viewBox="0 0 520 264" width="100%" style="display:block;height:auto">
+        <!-- Row 1: 3 Cards -->
+        <!-- 1. Full-size Bipedal -->
+        <rect x="6" y="6" width="164" height="122" rx="9" fill="#EFF6FF" stroke="#93C5FD"/>
+        <text x="88" y="23" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1E3A8A">① 全尺寸双足人形</text>
+        <circle cx="88" cy="40" r="6.5" fill="#2563EB"/>
+        <rect x="79" y="48" width="18" height="24" rx="4" fill="#3B82F6"/>
+        <line x1="79" y1="52" x2="66" y2="72" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round"/>
+        <line x1="97" y1="52" x2="110" y2="72" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round"/>
+        <line x1="83" y1="72" x2="78" y2="96" stroke="#1E40AF" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="93" y1="72" x2="98" y2="96" stroke="#1E40AF" stroke-width="3.5" stroke-linecap="round"/>
+        <text x="88" y="110" text-anchor="middle" font-size="8.6" font-weight="600" fill="#1E40AF">Oli / H1 / 远征 / Optimus</text>
+        <text x="88" y="122" text-anchor="middle" font-size="8" fill="#475569">全人类空间 · 通用劳动力终局</text>
 
-        <!-- Card 2: Wheeled Dual-Arm -->
-        <rect x="135" y="8" width="120" height="156" rx="9" fill="#ECFDF5" stroke="#6EE7B7"/>
-        <text x="195" y="26" text-anchor="middle" font-size="10.5" font-weight="700" fill="#065F46">轮式双臂 / 升降</text>
-        <circle cx="195" cy="46" r="7" fill="#059669"/>
-        <rect x="184" y="55" width="22" height="22" rx="4" fill="#10B981"/>
-        <line x1="184" y1="60" x2="164" y2="82" stroke="#047857" stroke-width="3.5" stroke-linecap="round"/>
-        <line x1="206" y1="60" x2="226" y2="82" stroke="#047857" stroke-width="3.5" stroke-linecap="round"/>
-        <rect x="191" y="77" width="8" height="28" rx="2" fill="#065F46"/>
-        <rect x="172" y="105" width="46" height="12" rx="5" fill="#0F172A"/>
-        <circle cx="182" cy="120" r="5" fill="#334155"/><circle cx="208" cy="120" r="5" fill="#334155"/>
-        <text x="195" y="138" text-anchor="middle" font-size="8.8" font-weight="600" fill="#065F46">i7 Pro / Galbot</text>
-        <text x="195" y="152" text-anchor="middle" font-size="8.2" fill="#475569">平地高载 · 当下 ROI 优</text>
+        <!-- 2. Wheeled Dual-Arm -->
+        <rect x="178" y="6" width="164" height="122" rx="9" fill="#ECFDF5" stroke="#6EE7B7"/>
+        <text x="260" y="23" text-anchor="middle" font-size="10.5" font-weight="700" fill="#065F46">② 轮式双臂 / 升降躯干</text>
+        <circle cx="260" cy="39" r="6" fill="#059669"/>
+        <rect x="251" y="47" width="18" height="18" rx="3" fill="#10B981"/>
+        <line x1="251" y1="51" x2="233" y2="69" stroke="#047857" stroke-width="3" stroke-linecap="round"/>
+        <line x1="269" y1="51" x2="287" y2="69" stroke="#047857" stroke-width="3" stroke-linecap="round"/>
+        <rect x="256" y="65" width="8" height="20" rx="2" fill="#065F46"/>
+        <rect x="239" y="85" width="42" height="10" rx="4" fill="#0F172A"/>
+        <circle cx="248" cy="97" r="4" fill="#334155"/><circle cx="272" cy="97" r="4" fill="#334155"/>
+        <text x="260" y="110" text-anchor="middle" font-size="8.6" font-weight="600" fill="#065F46">至简 i7 Pro / Galbot / 精灵</text>
+        <text x="260" y="122" text-anchor="middle" font-size="8" fill="#475569">平地高载稳健 · 当下 B 端 ROI 优</text>
 
-        <!-- Card 3: Modular Multi-Form -->
-        <rect x="264" y="8" width="120" height="156" rx="9" fill="#EEF2FF" stroke="#A5B4FC"/>
-        <text x="324" y="26" text-anchor="middle" font-size="10.5" font-weight="700" fill="#312E81">模块化多形态</text>
-        <rect x="308" y="46" width="32" height="24" rx="6" fill="#4F46E5"/>
-        <line x1="316" y1="70" x2="306" y2="96" stroke="#4338CA" stroke-width="3.5" stroke-linecap="round"/>
-        <line x1="332" y1="70" x2="342" y2="96" stroke="#4338CA" stroke-width="3.5" stroke-linecap="round"/>
-        <line x1="306" y1="96" x2="310" y2="116" stroke="#4338CA" stroke-width="3.5" stroke-linecap="round"/>
-        <line x1="342" y1="96" x2="338" y2="116" stroke="#4338CA" stroke-width="3.5" stroke-linecap="round"/>
-        <circle cx="310" cy="119" r="6" fill="#0F172A" stroke="#818CF8" stroke-width="2"/>
-        <circle cx="338" cy="119" r="6" fill="#0F172A" stroke="#818CF8" stroke-width="2"/>
-        <text x="324" y="138" text-anchor="middle" font-size="8.8" font-weight="600" fill="#3730A3">逐际 TRON 1 / 2</text>
-        <text x="324" y="152" text-anchor="middle" font-size="8.2" fill="#475569">双足/轮足/双臂快换</text>
+        <!-- 3. Modular Multi-Form -->
+        <rect x="350" y="6" width="164" height="122" rx="9" fill="#EEF2FF" stroke="#A5B4FC"/>
+        <text x="432" y="23" text-anchor="middle" font-size="10.5" font-weight="700" fill="#312E81">③ 模块化多形态</text>
+        <rect x="417" y="38" width="30" height="20" rx="5" fill="#4F46E5"/>
+        <line x1="424" y1="58" x2="416" y2="79" stroke="#4338CA" stroke-width="3" stroke-linecap="round"/>
+        <line x1="440" y1="58" x2="448" y2="79" stroke="#4338CA" stroke-width="3" stroke-linecap="round"/>
+        <line x1="416" y1="79" x2="420" y2="93" stroke="#4338CA" stroke-width="3" stroke-linecap="round"/>
+        <line x1="448" y1="79" x2="444" y2="93" stroke="#4338CA" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="420" cy="95" r="5" fill="#0F172A" stroke="#818CF8" stroke-width="1.8"/>
+        <circle cx="444" cy="95" r="5" fill="#0F172A" stroke="#818CF8" stroke-width="1.8"/>
+        <text x="432" y="110" text-anchor="middle" font-size="8.6" font-weight="600" fill="#3730A3">逐际 TRON 1 / TRON 2</text>
+        <text x="432" y="122" text-anchor="middle" font-size="8" fill="#475569">双足/轮足/双臂快换 · 科研与复合</text>
 
-        <!-- Card 4: Compact Consumer -->
-        <rect x="393" y="8" width="121" height="156" rx="9" fill="#FFFBEB" stroke="#FCD34D"/>
-        <text x="453" y="26" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400E">小尺寸低重心</text>
-        <circle cx="453" cy="68" r="10" fill="#D97706"/>
-        <rect x="441" y="80" width="24" height="22" rx="6" fill="#F59E0B"/>
-        <line x1="441" y1="84" x2="430" y2="98" stroke="#B45309" stroke-width="3" stroke-linecap="round"/>
-        <line x1="465" y1="84" x2="476" y2="98" stroke="#B45309" stroke-width="3" stroke-linecap="round"/>
-        <line x1="447" y1="102" x2="445" y2="120" stroke="#B45309" stroke-width="3.5" stroke-linecap="round"/>
-        <line x1="459" y1="102" x2="461" y2="120" stroke="#B45309" stroke-width="3.5" stroke-linecap="round"/>
-        <text x="453" y="138" text-anchor="middle" font-size="8.8" font-weight="600" fill="#92400E">乐享 M1 小迷你</text>
-        <text x="453" y="152" text-anchor="middle" font-size="8.2" fill="#475569">高安全 · 家庭/康养</text>
+        <!-- Row 2: 3 Cards -->
+        <!-- 4. Quadruped / Wheeled-Legged Dog -->
+        <rect x="6" y="136" width="164" height="122" rx="9" fill="#F0FDF4" stroke="#86EFAC"/>
+        <text x="88" y="153" text-anchor="middle" font-size="10.5" font-weight="700" fill="#14532D">④ 四足 / 轮足机器狗</text>
+        <!-- Dog body + optional back arm -->
+        <rect x="54" y="178" width="66" height="18" rx="6" fill="#15803D"/>
+        <rect x="114" y="174" width="14" height="12" rx="3" fill="#0F172A"/>
+        <path d="M84 178 L76 164 L96 160" fill="none" stroke="#16A34A" stroke-width="3" stroke-linecap="round"/>
+        <line x1="62" y1="196" x2="54" y2="220" stroke="#166534" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="72" y1="196" x2="68" y2="220" stroke="#166534" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="104" y1="196" x2="100" y2="220" stroke="#166534" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="114" y1="196" x2="120" y2="220" stroke="#166534" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="54" cy="222" r="3.5" fill="#0F172A"/><circle cx="120" cy="222" r="3.5" fill="#0F172A"/>
+        <text x="88" y="238" text-anchor="middle" font-size="8.6" font-weight="600" fill="#166534">宇树 Go2/B2-W · Spot · 绝影</text>
+        <text x="88" y="250" text-anchor="middle" font-size="8" fill="#475569">四点极稳重载 · 巡检/救援最成熟</text>
+
+        <!-- 5. Compact Consumer -->
+        <rect x="178" y="136" width="164" height="122" rx="9" fill="#FFFBEB" stroke="#FCD34D"/>
+        <text x="260" y="153" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400E">⑤ 小尺寸低重心消费级</text>
+        <circle cx="260" cy="178" r="9" fill="#D97706"/>
+        <rect x="249" y="189" width="22" height="18" rx="5" fill="#F59E0B"/>
+        <line x1="249" y1="193" x2="239" y2="205" stroke="#B45309" stroke-width="3" stroke-linecap="round"/>
+        <line x1="271" y1="193" x2="281" y2="205" stroke="#B45309" stroke-width="3" stroke-linecap="round"/>
+        <line x1="255" y1="207" x2="253" y2="222" stroke="#B45309" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="265" y1="207" x2="267" y2="222" stroke="#B45309" stroke-width="3.5" stroke-linecap="round"/>
+        <text x="260" y="238" text-anchor="middle" font-size="8.6" font-weight="600" fill="#92400E">乐享 M1 小迷你</text>
+        <text x="260" y="250" text-anchor="middle" font-size="8" fill="#475569">本质安全低价 · 家庭/康养/幼教</text>
+
+        <!-- 6. Specialized Non-Humanoid (Arm Vacuum / Tracked) -->
+        <rect x="350" y="136" width="164" height="122" rx="9" fill="#F5F3FF" stroke="#C4B5FD"/>
+        <text x="432" y="153" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4C1D95">⑥ 专用异形具身终端</text>
+        <!-- Flat vacuum disc + folding mechanical arm picking object -->
+        <ellipse cx="424" cy="212" rx="34" ry="11" fill="#0F172A" stroke="#7C3AED" stroke-width="2"/>
+        <ellipse cx="424" cy="208" rx="22" ry="5" fill="#334155"/>
+        <path d="M424 206 L432 178 L462 174 L472 186" fill="none" stroke="#7C3AED" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="432" cy="178" r="3" fill="#A78BFA"/><circle cx="462" cy="174" r="3" fill="#A78BFA"/>
+        <rect x="468" y="188" width="10" height="8" rx="2" fill="#F59E0B"/>
+        <text x="432" y="238" text-anchor="middle" font-size="8.6" font-weight="600" fill="#5B21B6">机械臂扫地机 · W-Bot 履带</text>
+        <text x="432" y="250" text-anchor="middle" font-size="8" fill="#475569">围绕任务极致收敛 · 最快进万家</text>
       </svg>`;
   }
   // 6B. 关节执行器模组：一体化关节解剖示意图
