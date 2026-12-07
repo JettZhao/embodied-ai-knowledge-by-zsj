@@ -312,8 +312,36 @@
 
     const aRect = getRelRect(activeEl);
     const paths = [];
+    const labels = [];
+    const placedBoxes = [];
 
-    const makeCurve = (fromRect, toRect, color, markerId, idx) => {
+    const shortenLabel = (text) => {
+      if (!text) return "";
+      return text.length > 16 ? text.slice(0, 15) + "…" : text;
+    };
+
+    const evalCubic = (t, p0, p1, p2, p3) => {
+      const mt = 1 - t;
+      return (
+        mt * mt * mt * p0 +
+        3 * mt * mt * t * p1 +
+        3 * mt * t * t * p2 +
+        t * t * t * p3
+      );
+    };
+
+    const estimatePillWidth = (str) => {
+      let units = 0;
+      for (const ch of str) {
+        units += ch.charCodeAt(0) > 127 ? 10.5 : 6.2;
+      }
+      return Math.max(46, Math.ceil(units + 14));
+    };
+
+    const overlaps = (a, b) =>
+      !(a.x + a.w + 4 < b.x || b.x + b.w + 4 < a.x || a.y + a.h + 3 < b.y || b.y + b.h + 3 < a.y);
+
+    const makeCurveWithLabel = (fromRect, toRect, color, bgFill, strokeCol, textCol, markerId, labelText, isIncoming, idx) => {
       const sameRow = Math.abs(fromRect.cy - toRect.cy) < 28;
       let x1, y1, x2, y2, cx1, cy1, cx2, cy2;
 
@@ -323,7 +351,7 @@
         x2 = toRect.cx;
         y2 = toRect.y;
         const dist = Math.abs(x2 - x1);
-        const lift = Math.min(46, 20 + dist * 0.09 + (idx % 3) * 6);
+        const lift = Math.min(54, 26 + dist * 0.1 + (idx % 3) * 8);
         cx1 = x1 + (x2 - x1) * 0.25;
         cy1 = y1 - lift;
         cx2 = x1 + (x2 - x1) * 0.75;
@@ -334,24 +362,101 @@
         y1 = goingDown ? fromRect.y + fromRect.h : fromRect.y;
         x2 = toRect.cx;
         y2 = goingDown ? toRect.y : toRect.y + toRect.h;
-        const dy = Math.max(28, Math.abs(y2 - y1) * 0.45);
+        const dy = Math.max(30, Math.abs(y2 - y1) * 0.45);
         cx1 = x1;
         cy1 = goingDown ? y1 + dy : y1 - dy;
         cx2 = x2;
         cy2 = goingDown ? y2 - dy : y2 + dy;
       }
 
-      return `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${cx1.toFixed(1)} ${cy1.toFixed(1)}, ${cx2.toFixed(1)} ${cy2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${color}" stroke-width="1.85" stroke-dasharray="5 3" opacity="0.85" marker-end="url(#${markerId})"/>`;
+      paths.push(
+        `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${cx1.toFixed(1)} ${cy1.toFixed(1)}, ${cx2.toFixed(1)} ${cy2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${color}" stroke-width="1.85" stroke-dasharray="5 3" opacity="0.86" marker-end="url(#${markerId})"/>`
+      );
+
+      // Bias label closer to the peer node (where curves fan out cleanly) and resolve overlaps
+      const text = shortenLabel(labelText);
+      const pillW = estimatePillWidth(text);
+      const pillH = 19;
+      const candidateTs = sameRow
+        ? [0.5, 0.38, 0.62]
+        : isIncoming
+        ? [0.34, 0.46, 0.24, 0.56]
+        : [0.66, 0.54, 0.76, 0.44];
+
+      let bestBox = null;
+      for (const t of candidateTs) {
+        const px = evalCubic(t, x1, cx1, cx2, x2);
+        const py = evalCubic(t, y1, cy1, cy2, y2);
+        const offsets = [0, -18, 18, -34, 34];
+        for (const oy of offsets) {
+          const bx = Math.max(4, Math.min(width - pillW - 4, px - pillW / 2));
+          const by = Math.max(2, Math.min(height - pillH - 2, py - pillH / 2 + oy));
+          const box = { x: bx, y: by, w: pillW, h: pillH };
+          if (!placedBoxes.some((p) => overlaps(box, p))) {
+            bestBox = box;
+            break;
+          }
+        }
+        if (bestBox) break;
+      }
+
+      if (!bestBox) {
+        const t = candidateTs[0];
+        const px = evalCubic(t, x1, cx1, cx2, x2);
+        const py = evalCubic(t, y1, cy1, cy2, y2);
+        bestBox = {
+          x: Math.max(4, Math.min(width - pillW - 4, px - pillW / 2)),
+          y: Math.max(2, Math.min(height - pillH - 2, py - pillH / 2)),
+          w: pillW,
+          h: pillH
+        };
+      }
+      placedBoxes.push(bestBox);
+
+      const tx = bestBox.x + bestBox.w / 2;
+      const ty = bestBox.y + 13;
+      labels.push(`
+        <g>
+          <rect x="${bestBox.x.toFixed(1)}" y="${bestBox.y.toFixed(1)}" width="${bestBox.w}" height="${bestBox.h}" rx="9.5" fill="${bgFill}" stroke="${strokeCol}" stroke-width="1.2" opacity="0.97"/>
+          <text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${textCol}">${text}</text>
+        </g>
+      `);
     };
 
     inEdges.forEach((edge, i) => {
       const el = col.querySelector(`.arch-node[data-mod="${edge.from}"]`);
-      if (el) paths.push(makeCurve(getRelRect(el), aRect, "#059669", "arrowUp", i));
+      if (el) {
+        makeCurveWithLabel(
+          getRelRect(el),
+          aRect,
+          "#059669",
+          "#ECFDF5",
+          "#10B981",
+          "#065F46",
+          "arrowUp",
+          edge.label,
+          true,
+          i
+        );
+      }
     });
 
     outEdges.forEach((edge, i) => {
       const el = col.querySelector(`.arch-node[data-mod="${edge.to}"]`);
-      if (el) paths.push(makeCurve(aRect, getRelRect(el), "#D97706", "arrowDown", i));
+      if (el) {
+        makeCurveWithLabel(
+          aRect,
+          getRelRect(el),
+          "#D97706",
+          "#FFFBEB",
+          "#F59E0B",
+          "#92400E",
+          "arrowDown",
+          edge.label,
+          false,
+          i
+        );
+      }
     });
 
     svg.innerHTML = `
@@ -364,6 +469,7 @@
         </marker>
       </defs>
       ${paths.join("")}
+      ${labels.join("")}
     `;
   }
 
