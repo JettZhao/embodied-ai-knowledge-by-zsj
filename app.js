@@ -491,7 +491,7 @@
           <div class="roi-num-val" style="color:#93c5fd">${effectiveLaborSaved.toFixed(1)} 万</div>
         </div>
         <div>
-          <div class="roi-num-label">年净值 RNV（扣3年折旧+运维）</div>
+          <div class="roi-num-label">年净值 RNV（扣折旧运维）</div>
           <div class="roi-num-val" style="color:${annualRnv >= 0 ? "#34d399" : "#f87171"}">${annualRnv >= 0 ? "+" : ""}${annualRnv.toFixed(1)} 万</div>
         </div>
         <div>
