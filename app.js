@@ -53,8 +53,18 @@
   /* ==================== 3. MODULE 01: 3-VIEW LAYERED ARCHITECTURE + TERM WIKI ==================== */
   const ARCH_VIEWS = window.ARCH_VIEWS || [];
   const ARCH_RELATIONS = window.ARCH_RELATIONS || {};
+  const MODULE_DEPLOY = window.MODULE_DEPLOY || {};
+  const CLOUD_EDGE_COMPARE = window.CLOUD_EDGE_COMPARE || null;
   const GLOSSARY = window.TERM_GLOSSARY || {};
   const TERM_WIKI = window.TERM_WIKI || {};
+
+  const DEPLOY_TIERS = {
+    edge: { label: "端侧运行", fullLabel: "端侧运行 · 机载芯片本地实时闭环", badge: "端侧" },
+    hybrid: { label: "端云协同", fullLabel: "端云协同 · 端侧快响应/兜底 + 边缘盒/云端重推理", badge: "端云" },
+    cloud: { label: "云端集群", fullLabel: "云端 / 机房集群 · 离线训练 / 仿真 / 调度中心", badge: "云端" },
+    hw: { label: "硬件/现场", fullLabel: "物理本体硬件 / 客户现场物理设施", badge: "硬件/现场" }
+  };
+  let activeDeployFilter = "all";
 
   // Build alias -> wikiKey lookup + longest-first regex for safe inline term highlighting
   const aliasToWikiKey = {};
@@ -500,8 +510,19 @@
       <button type="button" class="dict-open-btn" id="openDictBtn">📖 专业名词原理词典（${Object.keys(TERM_WIKI).length} 专题）</button>
     `;
 
-    // 3. Render Left Layered Architecture Diagram (Pure module names, strict single-standard arrows!)
-    const totalModules = view.layers.reduce((sum, l) => sum + l.modules.length, 0);
+    // 3. Render Left Layered Architecture Diagram (Pure module names, strict single-standard arrows + subtle deploy badges!)
+    const allViewModules = view.layers.flatMap((l) => l.modules);
+    const totalModules = allViewModules.length;
+    const tierCounts = { all: totalModules, edge: 0, hybrid: 0, cloud: 0, hw: 0 };
+    allViewModules.forEach((m) => {
+      const dep = MODULE_DEPLOY[m.id];
+      if (dep && tierCounts[dep.tier] !== undefined) tierCounts[dep.tier] += 1;
+    });
+    if (activeDeployFilter !== "all" && tierCounts[activeDeployFilter] === 0) {
+      activeDeployFilter = "all";
+    }
+    const isFiltering = activeDeployFilter !== "all";
+
     const bandsHtml = view.layers
       .map((layer, idx) => {
         const hasActive = layer.modules.some((m) => m.id === curMod.id);
@@ -522,25 +543,37 @@
             <div class="arch-nodes-grid">
               ${layer.modules
                 .map((m) => {
+                  const dep = MODULE_DEPLOY[m.id] || { tier: "edge", short: "端侧", detail: "" };
                   const isActive = m.id === curMod.id;
                   const isUp = upstreamSet.has(m.id);
                   const isDown = downstreamSet.has(m.id);
-                  const cls = isActive
-                    ? "active"
-                    : isUp
-                    ? "is-upstream"
-                    : isDown
-                    ? "is-downstream"
-                    : hasRelations
-                    ? "is-dimmed"
-                    : "";
-                  const relBadge = isUp
-                    ? `<span class="node-rel-badge up">${relCfg.upBadge}</span>`
-                    : isDown
-                    ? `<span class="node-rel-badge down">${relCfg.downBadge}</span>`
-                    : "";
+                  let cls = "";
+                  if (isFiltering) {
+                    const matched = dep.tier === activeDeployFilter;
+                    cls = matched
+                      ? `${isActive ? "active " : ""}is-deploy-match match-${dep.tier}`
+                      : "is-filter-dim";
+                  } else {
+                    cls = isActive
+                      ? "active"
+                      : isUp
+                      ? "is-upstream"
+                      : isDown
+                      ? "is-downstream"
+                      : hasRelations
+                      ? "is-dimmed"
+                      : "";
+                  }
+                  const relBadge =
+                    !isFiltering && isUp
+                      ? `<span class="node-rel-badge up">${relCfg.upBadge}</span>`
+                      : !isFiltering && isDown
+                      ? `<span class="node-rel-badge down">${relCfg.downBadge}</span>`
+                      : "";
+                  const deployBadge = `<span class="node-deploy-badge tier-${dep.tier}">${dep.short}</span>`;
                   return `
                     <button class="arch-node ${cls}" data-mod="${m.id}" type="button" aria-pressed="${isActive}">
+                      ${deployBadge}
                       ${relBadge}
                       <span class="arch-node-name">${m.name}</span>
                     </button>`;
@@ -549,6 +582,23 @@
             </div>
           </div>
           ${connector}`;
+      })
+      .join("");
+
+    const deployFilterBtns = [
+      { key: "all", label: "全部", count: tierCounts.all },
+      { key: "edge", label: "端侧", count: tierCounts.edge },
+      { key: "hybrid", label: "端云协同", count: tierCounts.hybrid },
+      { key: "cloud", label: "云端集群", count: tierCounts.cloud },
+      { key: "hw", label: "硬件/现场", count: tierCounts.hw }
+    ]
+      .map((item) => {
+        const disabled = item.key !== "all" && item.count === 0;
+        const activeCls = activeDeployFilter === item.key ? "active" : "";
+        const tip = disabled
+          ? "当前视角无纯云端运行模块（纯云端主要位于构建迭代与商业运维视角）"
+          : `按「${item.label}」高亮筛选模块`;
+        return `<button type="button" class="deploy-filter-btn tier-${item.key} ${activeCls}" data-deploy-filter="${item.key}" ${disabled ? "disabled" : ""} title="${tip}">${item.label} <span class="df-cnt">${item.count}</span></button>`;
       })
       .join("");
 
@@ -565,7 +615,14 @@
             <span class="legend-item"><i class="legend-dot up"></i>${relCfg.upBadge}（${upstreamSet.size}）</span>
             <span class="legend-item"><i class="legend-dot down"></i>${relCfg.downBadge}（${downstreamSet.size}）</span>
           </div>
-          <span class="hint-text">右侧可查看每条连线的具体传递物</span>
+          <span class="hint-text">${isFiltering ? "已按运行位置高亮筛选 · 点「全部」恢复上下游连线" : "右侧可查看每条连线的具体传递物"}</span>
+        </div>
+        <div class="arch-deploy-bar">
+          <div class="arch-deploy-filters">
+            <span class="deploy-bar-label">运行位置：</span>
+            ${deployFilterBtns}
+          </div>
+          <a href="#cloudEdgeSection" class="deploy-compare-jump">云端 vs 边缘盒 vs 端侧对比 ↓</a>
         </div>
       </div>
       <div class="arch-diagram-body">
@@ -703,6 +760,19 @@
         </div>`
         : "";
 
+    const curDep = MODULE_DEPLOY[curMod.id];
+    const curTierMeta = curDep ? DEPLOY_TIERS[curDep.tier] || DEPLOY_TIERS.edge : null;
+    const deployBoxHtml = curDep
+      ? `
+      <div class="inspector-deploy-box tier-${curDep.tier}">
+        <div class="inspector-deploy-head">
+          <span class="inspector-deploy-pill tier-${curDep.tier}">${curTierMeta.label}（${curDep.short}）</span>
+          <span class="inspector-deploy-sub">${curTierMeta.fullLabel}</span>
+        </div>
+        <p class="inspector-deploy-detail">${linkTerms(curDep.detail)}</p>
+      </div>`
+      : "";
+
     $("#archInspector").innerHTML = `
       <div class="inspector-crumb">
         <span class="inspector-path">${view.tabTitle} / ${curLayer.code} ${curLayer.name}</span>
@@ -710,6 +780,9 @@
       </div>
       <h3 class="inspector-title">${curMod.name}</h3>
       <p class="inspector-summary">${linkTerms(curMod.summary)}</p>
+
+      <!-- Runtime Deployment Location (Cloud vs Local Edge vs On-Device) -->
+      ${deployBoxHtml}
 
       <!-- Module Dependency Relationships -->
       ${relPanelHtml}
@@ -746,20 +819,36 @@
       </div>
     `;
 
-    // Draw SVG dependency curves after layout settles
-    requestAnimationFrame(() => drawDependencyLinks(view, curMod));
+    // Draw SVG dependency curves after layout settles (hide arrows while filtering by deployment tier for clean spatial view)
+    if (!isFiltering) {
+      requestAnimationFrame(() => drawDependencyLinks(view, curMod));
+    }
 
     // Bind events
     $$(".arch-view-tab", $("#archViewTabs")).forEach((btn) => {
       btn.addEventListener("click", () => {
         activeViewId = btn.dataset.view;
+        activeDeployFilter = "all";
+        renderArchitectureModule();
+      });
+    });
+
+    $$("[data-deploy-filter]", $("#archDiagramPanel")).forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.deployFilter;
+        activeDeployFilter = activeDeployFilter === key ? "all" : key;
         renderArchitectureModule();
       });
     });
 
     $$(".arch-node", $("#archDiagramPanel")).forEach((btn) => {
       btn.addEventListener("click", () => {
-        activeModuleByView[view.id] = btn.dataset.mod;
+        const clickedId = btn.dataset.mod;
+        const clickedDep = MODULE_DEPLOY[clickedId];
+        if (activeDeployFilter !== "all" && (!clickedDep || clickedDep.tier !== activeDeployFilter)) {
+          activeDeployFilter = "all";
+        }
+        activeModuleByView[view.id] = clickedId;
         renderArchitectureModule();
         if (window.innerWidth <= 1080) {
           $("#archInspector").scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -769,6 +858,7 @@
 
     $$("[data-jump]", $("#archInspector")).forEach((btn) => {
       btn.addEventListener("click", () => {
+        activeDeployFilter = "all";
         activeModuleByView[view.id] = btn.dataset.jump;
         renderArchitectureModule();
       });
@@ -776,10 +866,62 @@
   }
   renderArchitectureModule();
 
+  // Render Cloud vs Local Edge Box vs On-Device Comparison Panel
+  const cloudEdgeEl = $("#cloudEdgeSection");
+  if (cloudEdgeEl && CLOUD_EDGE_COMPARE) {
+    cloudEdgeEl.innerHTML = `
+      <div class="ce-header">
+        <div>
+          <h3 class="sub-title" style="margin-bottom:4px">云端模型 vs 局域网边缘盒 vs 端侧模型：运行差异与工程铁律</h3>
+          <p class="ce-subtitle">具身智能与纯云端对话大模型（Chatbot）最大的架构差异在于<strong>物理硬实时性、整机功耗墙与商业成本结构</strong>——不是所有模型都该上云，也不是越全塞进端侧越好。</p>
+        </div>
+      </div>
+      <div class="ce-rules-grid">
+        ${CLOUD_EDGE_COMPARE.rules
+          .map(
+            (r) => `
+          <div class="ce-rule-card">
+            <span class="ce-rule-badge">${r.badge}</span>
+            <p>${linkTerms(r.text)}</p>
+          </div>`
+          )
+          .join("")}
+      </div>
+      <div class="card ce-table-card">
+        <div class="ce-table-wrap">
+          <table class="ce-table">
+            <thead>
+              <tr>
+                <th style="width:15%">对比维度</th>
+                <th style="width:28.3%" class="ce-th-edge"><span class="ce-th-dot edge"></span>端侧运行（机载芯片 · Orin / RT-Linux）</th>
+                <th style="width:28.3%" class="ce-th-hybrid"><span class="ce-th-dot hybrid"></span>局域网边缘盒（Local Edge Box）</th>
+                <th style="width:28.4%" class="ce-th-cloud"><span class="ce-th-dot cloud"></span>云端运行（Cloud GPU 集群）</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${CLOUD_EDGE_COMPARE.rows
+                .map(
+                  (row) => `
+                <tr>
+                  <td class="ce-dim-cell"><strong>${row.dim}</strong></td>
+                  <td>${linkTerms(row.edge)}</td>
+                  <td>${linkTerms(row.localBox)}</td>
+                  <td>${linkTerms(row.cloud)}</td>
+                </tr>`
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
   let archResizeTimer = null;
   window.addEventListener("resize", () => {
     clearTimeout(archResizeTimer);
     archResizeTimer = setTimeout(() => {
+      if (activeDeployFilter !== "all") return;
       const view = ARCH_VIEWS.find((v) => v.id === activeViewId);
       if (view) {
         const { mod } = findModuleInView(view, activeModuleByView[view.id]);

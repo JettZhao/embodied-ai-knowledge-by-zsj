@@ -724,14 +724,14 @@ a {
   background: #ffffff;
   border: 1.5px solid var(--border);
   border-radius: 9px;
-  padding: 13px 10px 11px;
+  padding: 15px 10px 11px;
   cursor: pointer;
   transition: all 0.18s ease;
   font-family: inherit;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
+  min-height: 50px;
   position: relative;
   z-index: 3;
 }
@@ -745,6 +745,31 @@ a {
 
 .arch-node.is-dimmed {
   opacity: 0.46;
+}
+
+.arch-node.is-filter-dim {
+  opacity: 0.24;
+}
+
+.arch-node.is-deploy-match.match-edge:not(.active) {
+  background: #ecfeff;
+  border-color: #0891b2;
+  box-shadow: 0 2px 8px rgba(8, 145, 178, 0.14);
+}
+.arch-node.is-deploy-match.match-hybrid:not(.active) {
+  background: #eef2ff;
+  border-color: #4f46e5;
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.14);
+}
+.arch-node.is-deploy-match.match-cloud:not(.active) {
+  background: #f0f9ff;
+  border-color: #0284c7;
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.14);
+}
+.arch-node.is-deploy-match.match-hw:not(.active) {
+  background: #f1f5f9;
+  border-color: #64748b;
+  box-shadow: 0 2px 8px rgba(100, 116, 139, 0.14);
 }
 
 .arch-node.is-upstream {
@@ -801,6 +826,336 @@ a {
 
 .node-rel-badge.up { background: var(--green); }
 .node-rel-badge.down { background: var(--amber); }
+
+/* Minimal Top-Left Deployment Tier Badge on Architecture Nodes */
+.node-deploy-badge {
+  position: absolute;
+  top: -8px;
+  left: 6px;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 999px;
+  line-height: 1.25;
+  border: 1px solid transparent;
+  letter-spacing: 0.01em;
+}
+.node-deploy-badge.tier-edge {
+  background: #ecfeff;
+  color: #0e7490;
+  border-color: #a5f3fc;
+}
+.node-deploy-badge.tier-hybrid {
+  background: #eef2ff;
+  color: #4338ca;
+  border-color: #c7d2fe;
+}
+.node-deploy-badge.tier-cloud {
+  background: #f0f9ff;
+  color: #0369a1;
+  border-color: #bae6fd;
+}
+.node-deploy-badge.tier-hw {
+  background: #f1f5f9;
+  color: #475569;
+  border-color: #cbd5e1;
+}
+.arch-node.active .node-deploy-badge {
+  background: #ffffff;
+  border-color: #bfdbfe;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
+}
+
+/* Deployment Filter Bar inside Diagram Header */
+.arch-deploy-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 7px 11px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.arch-deploy-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.deploy-bar-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.deploy-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-family: inherit;
+  border: 1px solid var(--border);
+  background: var(--bg-alt);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.deploy-filter-btn:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--text);
+}
+
+.deploy-filter-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.deploy-filter-btn .df-cnt {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  opacity: 0.8;
+}
+
+.deploy-filter-btn.tier-all.active {
+  background: #0f172a;
+  color: #fff;
+  border-color: #0f172a;
+}
+.deploy-filter-btn.tier-edge.active {
+  background: #0e7490;
+  color: #fff;
+  border-color: #0e7490;
+}
+.deploy-filter-btn.tier-hybrid.active {
+  background: #4338ca;
+  color: #fff;
+  border-color: #4338ca;
+}
+.deploy-filter-btn.tier-cloud.active {
+  background: #0369a1;
+  color: #fff;
+  border-color: #0369a1;
+}
+.deploy-filter-btn.tier-hw.active {
+  background: #475569;
+  color: #fff;
+  border-color: #475569;
+}
+
+.deploy-compare-jump {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--primary);
+  text-decoration: none;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--primary-soft);
+  transition: background 0.15s ease;
+  white-space: nowrap;
+}
+.deploy-compare-jump:hover {
+  background: #dbeafe;
+}
+
+/* Inspector Deployment Location Box */
+.inspector-deploy-box {
+  border-radius: var(--radius-sm);
+  padding: 10px 13px;
+  margin-bottom: 13px;
+  border: 1px solid var(--border);
+  border-left-width: 3.5px;
+  background: #f8fafc;
+}
+.inspector-deploy-box.tier-edge {
+  background: #f0fdff;
+  border-color: #bae6fd;
+  border-left-color: #0891b2;
+}
+.inspector-deploy-box.tier-hybrid {
+  background: #f5f7ff;
+  border-color: #c7d2fe;
+  border-left-color: #4f46e5;
+}
+.inspector-deploy-box.tier-cloud {
+  background: #f0f9ff;
+  border-color: #bae6fd;
+  border-left-color: #0284c7;
+}
+.inspector-deploy-box.tier-hw {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  border-left-color: #64748b;
+}
+
+.inspector-deploy-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.inspector-deploy-pill {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: #fff;
+}
+.inspector-deploy-pill.tier-edge { background: #0e7490; }
+.inspector-deploy-pill.tier-hybrid { background: #4338ca; }
+.inspector-deploy-pill.tier-cloud { background: #0369a1; }
+.inspector-deploy-pill.tier-hw { background: #475569; }
+
+.inspector-deploy-sub {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.inspector-deploy-detail {
+  margin: 0;
+  font-size: 12.6px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+/* Cloud vs Local Edge Box vs On-Device Comparison Section */
+.ce-subtitle {
+  margin: 0 0 16px;
+  font-size: 13.8px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.ce-rules-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.ce-rule-card {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: var(--radius-md);
+  padding: 15px 18px;
+  border: 1px solid #1e293b;
+}
+
+.ce-rule-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  padding: 2px 9px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.ce-rule-card p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.58;
+  color: #cbd5e1;
+}
+
+.ce-rule-card .inline-term {
+  color: #93c5fd;
+  border-bottom-color: rgba(147, 197, 253, 0.6);
+}
+.ce-rule-card .inline-term:hover {
+  background: rgba(59, 130, 246, 0.25);
+  color: #ffffff;
+}
+
+.ce-table-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.ce-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.ce-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  min-width: 760px;
+}
+
+.ce-table th,
+.ce-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.55;
+}
+
+.ce-table thead th {
+  font-size: 12.5px;
+  font-weight: 800;
+  background: var(--bg-alt);
+  color: var(--text);
+  border-bottom: 2px solid var(--border-strong);
+}
+
+.ce-table thead th.ce-th-edge {
+  background: #ecfeff;
+  color: #0e7490;
+}
+.ce-table thead th.ce-th-hybrid {
+  background: #eef2ff;
+  color: #4338ca;
+}
+.ce-table thead th.ce-th-cloud {
+  background: #f0f9ff;
+  color: #0369a1;
+}
+
+.ce-th-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.ce-th-dot.edge { background: #0891b2; }
+.ce-th-dot.hybrid { background: #4f46e5; }
+.ce-th-dot.cloud { background: #0284c7; }
+
+.ce-dim-cell {
+  background: #fafbfc;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.ce-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.ce-table tbody tr:hover td {
+  background: #f8fbff;
+}
+.ce-table tbody tr:hover td.ce-dim-cell {
+  background: #f1f5f9;
+}
 
 .arch-connector {
   display: flex;
@@ -2554,6 +2909,7 @@ abbr.abbr-tip:hover {
   .menu-toggle { display: flex; }
   .arch-view-tabs,
   .reading-guide,
+  .ce-rules-grid,
   .insight-grid,
   .gates-grid,
   .company-kv-grid,
